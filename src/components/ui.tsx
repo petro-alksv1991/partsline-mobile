@@ -1,4 +1,5 @@
-import { forwardRef, type ReactNode } from 'react';
+import type React from 'react';
+import type { ReactNode, Ref } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -14,7 +15,7 @@ import {
 } from 'react-native';
 import { colors, radius } from '@/lib/theme';
 
-type Variant = 'orange' | 'black' | 'outline' | 'outlineOrange' | 'ghost' | 'danger' | 'blue';
+type Variant = 'orange' | 'black' | 'outline' | 'outlineOrange' | 'ghost' | 'danger' | 'blue' | 'brand';
 
 const VARIANTS: Record<Variant, { bg: string; fg: string; border?: string }> = {
   orange: { bg: colors.orange, fg: colors.white },
@@ -24,6 +25,7 @@ const VARIANTS: Record<Variant, { bg: string; fg: string; border?: string }> = {
   outlineOrange: { bg: colors.white, fg: colors.orange, border: colors.orange },
   ghost: { bg: 'transparent', fg: colors.gray700 },
   danger: { bg: colors.red600, fg: colors.white },
+  brand: { bg: colors.brandRed, fg: colors.white },
 };
 
 export function Button({
@@ -94,8 +96,7 @@ export function Button({
   );
 }
 
-export const Input = forwardRef<TextInput, TextInputProps & { label?: string; error?: string | null; prefix?: string }>(
-  function Input({ label, error, prefix, style, ...props }, ref) {
+export function Input({ label, error, prefix, style, ref, ...props }: TextInputProps & { label?: string; error?: string | null; prefix?: string; ref?: Ref<React.ComponentRef<typeof TextInput>> }) {
     return (
       <View style={{ gap: 6 }}>
         {label ? <Text style={styles.label}>{label}</Text> : null}
@@ -111,8 +112,7 @@ export const Input = forwardRef<TextInput, TextInputProps & { label?: string; er
         {error ? <Text style={styles.error}>{error}</Text> : null}
       </View>
     );
-  },
-);
+}
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return <View style={[styles.card, style]}>{children}</View>;
