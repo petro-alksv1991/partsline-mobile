@@ -6,6 +6,14 @@ import { colors } from '@/lib/theme';
 import { cartCount, useCart } from '@/store/cart';
 import { useAuth } from '@/store/auth';
 
+const blackHeader = {
+  headerShown: true,
+  headerStyle: { backgroundColor: colors.black },
+  headerTintColor: colors.white,
+  headerTitleStyle: { fontWeight: '600' as const },
+  headerShadowVisible: false,
+};
+
 export default function TabsLayout() {
   const count = useCart((s) => cartCount(s.items));
   const token = useAuth((s) => s.token);
@@ -28,7 +36,7 @@ export default function TabsLayout() {
       }}>
       <Tabs.Screen name="index" options={{ title: 'Accueil', tabBarIcon: ({ color }) => <House size={24} color={color} /> }} />
       <Tabs.Screen name="catalog" options={{ title: 'Catalogue', tabBarIcon: ({ color }) => <LayoutGrid size={24} color={color} /> }} />
-      <Tabs.Screen name="service" options={{ title: 'Atelier', tabBarIcon: ({ color }) => <Wrench size={24} color={color} /> }} />
+      <Tabs.Screen name="service" options={{ title: 'Atelier', headerTitle: 'Prendre rendez-vous', ...blackHeader, tabBarIcon: ({ color }) => <Wrench size={24} color={color} /> }} />
       <Tabs.Screen
         name="cart"
         options={{
@@ -42,6 +50,8 @@ export default function TabsLayout() {
         name="account"
         options={{
           title: 'Compte',
+          headerTitle: 'Mon compte',
+          ...blackHeader,
           tabBarIcon: ({ color }) => <User size={24} color={color} />,
           tabBarBadge: notif.data?.hasUnseen ? '' : undefined,
           tabBarBadgeStyle: { backgroundColor: colors.brandRed, minWidth: 10, maxHeight: 10, borderRadius: 5 },

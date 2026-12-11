@@ -62,6 +62,13 @@ export default function Service() {
   const days = avail.data?.days ?? [];
   const day = days.find((d) => d.date === date) ?? null;
 
+  // Як на сайті: календар відкривається на найближчому вільному дні.
+  useEffect(() => {
+    if (step !== 2 || (date && days.some((d) => d.date === date && d.available))) return;
+    const first = days.find((d) => !d.closed && d.available);
+    if (first) setDate(first.date);
+  }, [step, days, date]);
+
   // Автозаповнення ім'я/телефон з акаунта.
   useEffect(() => {
     const p = mine.data?.prefill;
@@ -173,7 +180,6 @@ export default function Service() {
         {upcoming.length && step !== 4 ? <Upcoming list={upcoming} /> : null}
 
         <View style={{ alignItems: 'center', gap: 4 }}>
-          <Text style={{ fontSize: 22, fontWeight: '700', color: colors.gray900 }}>Prendre rendez-vous</Text>
           <Text style={{ color: colors.gray500, textAlign: 'center' }}>Réservez un créneau pour l&apos;entretien ou la réparation de votre véhicule.</Text>
         </View>
 
@@ -276,7 +282,7 @@ export default function Service() {
           {step === 3 ? (
             <>
               <Button title="Retour" variant="outline" style={{ flex: 1 }} onPress={() => setStep(2)} />
-              <Button title={busy ? 'Enregistrement...' : 'Confirmer le rendez-vous'} variant="brand" style={{ flex: 1.4 }} loading={busy} onPress={submit} />
+              <Button title={busy ? 'Enregistrement...' : 'Confirmer'} variant="brand" style={{ flex: 1.4 }} loading={busy} onPress={submit} />
             </>
           ) : null}
           {step === 4 && (guestDone || (created && created.status !== null)) ? (

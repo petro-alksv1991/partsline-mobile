@@ -88,7 +88,7 @@ function GarageContent() {
   return (
     <ScrollView style={{ backgroundColor: colors.gray50 }} contentContainerStyle={{ padding: 16, gap: 12 }} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} />}>
       <Image source={require('@/assets/images/garage/AUTO_CLUB_FR_logo.jpg')} style={styles.banner} contentFit="contain" accessibilityLabel="Auto Club FR, nos partenaires pour la réparation et l'entretien automobile" />
-      <Button title="Prendre rendez-vous" icon={<Calendar size={18} color={colors.white} />} onPress={() => router.push('/service')} />
+      <Button title="Prendre rendez-vous" variant="brand" icon={<Calendar size={18} color={colors.white} />} onPress={() => router.push('/service')} />
       {groups.length === 0 ? <Empty text="Aucun entretien enregistré pour le moment." /> : null}
       {groups.map((g) => {
         const expanded = openCar === g.key || groups.length === 1;
