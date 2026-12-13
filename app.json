@@ -46,6 +46,14 @@
           "merchantIdentifier": "merchant.net.partsline.app",
           "enableGooglePay": true
         }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraProguardRules": "-dontwarn com.stripe.android.pushProvisioning.**"
+          }
+        }
       ]
     ],
     "experiments": {
