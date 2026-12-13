@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronDown, ChevronRight, Package } from 'lucide-react-native';
 import { api } from '@/lib/api';
-import { imageUrl } from '@/lib/config';
+import { imageSource } from '@/lib/config';
 import { colors } from '@/lib/theme';
 import type { CategoryNode } from '@/lib/types';
 import { TopBar } from '@/components/TopBar';
@@ -43,7 +43,7 @@ export default function Catalog() {
                     onPress={() => router.push({ pathname: '/category/[slug]', params: { slug: c.slug } })}>
                     <View style={styles.thumb}>
                       {c.image ? (
-                        <Image source={{ uri: imageUrl(c.image) }} style={StyleSheet.absoluteFill} contentFit="contain" />
+                        <Image source={imageSource(c.image, 48)} style={StyleSheet.absoluteFill} contentFit="contain" />
                       ) : (
                         <Package size={24} color={colors.orange600} strokeWidth={1.5} />
                       )}

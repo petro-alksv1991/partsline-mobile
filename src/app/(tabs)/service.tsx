@@ -6,7 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarCheck, CheckCircle2, Circle, CircleCheck, Clock, XCircle } from 'lucide-react-native';
 import { api, ApiError } from '@/lib/api';
-import { imageUrl } from '@/lib/config';
+import { imageSource } from '@/lib/config';
 import { colors, radius, shadow } from '@/lib/theme';
 import type { Appointment, AvailabilityDay, ServiceType } from '@/lib/types';
 import { useAuth } from '@/store/auth';
@@ -193,7 +193,7 @@ export default function Service() {
               const disabled = !sel && ids.length >= max;
               return (
                 <Pressable key={s.id} onPress={() => toggle(s.id)} disabled={disabled} style={[styles.service, sel && styles.serviceSel, disabled && { opacity: 0.5 }]}>
-                  {s.fileUrl ? <Image source={{ uri: imageUrl(s.fileUrl) }} style={{ width: 40, height: 40 }} contentFit="contain" /> : null}
+                  {s.fileUrl ? <Image source={imageSource(s.fileUrl, 40)} style={{ width: 40, height: 40 }} contentFit="contain" /> : null}
                   <Text style={{ flex: 1, fontSize: 14, fontWeight: '600', color: colors.gray900 }}>{s.name}</Text>
                   {sel ? <CheckCircle2 size={22} color={colors.brandRed} /> : <Circle size={22} color={colors.gray400} />}
                 </Pressable>

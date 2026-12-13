@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ImageIcon, Search, X } from 'lucide-react-native';
 import { api } from '@/lib/api';
-import { imageUrl } from '@/lib/config';
+import { imageSource } from '@/lib/config';
 import { colors, radius } from '@/lib/theme';
 import type { ListProduct } from '@/lib/types';
 import { ProductCard } from '@/components/ProductCard';
@@ -105,7 +105,7 @@ export default function SearchScreen() {
                 onPress={() => router.push({ pathname: '/product/[slug]', params: { slug: item.slug } })}>
                 <View style={styles.thumb}>
                   {item.images[0]?.url ? (
-                    <Image source={{ uri: imageUrl(item.images[0].url) }} style={{ width: 40, height: 40 }} contentFit="cover" />
+                    <Image source={imageSource(item.images[0].url, 40)} style={{ width: 40, height: 40 }} contentFit="cover" />
                   ) : (
                     <ImageIcon size={20} color={colors.gray300} />
                   )}

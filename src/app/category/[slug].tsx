@@ -5,7 +5,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Car, ChevronRight, SlidersHorizontal, X } from 'lucide-react-native';
 import { api } from '@/lib/api';
-import { imageUrl } from '@/lib/config';
+import { imageSource } from '@/lib/config';
 import { colors, radius } from '@/lib/theme';
 import { createManufacturerMatcher, isPhantom } from '@/lib/product';
 import type { CategoryProductsResponse, ListProduct, Manufacturer, Scheme, SubCategory } from '@/lib/types';
@@ -62,9 +62,9 @@ export default function CategoryScreen() {
                 style={({ pressed }) => [styles.subRow, pressed && { backgroundColor: colors.gray50 }]}
                 onPress={() => router.push({ pathname: '/category/[slug]', params: { slug: rootSlug, sub: item.slug } })}>
                 <View style={{ width: 64, alignItems: 'center' }}>
-                  {mfr?.image ? <Image source={{ uri: imageUrl(mfr.image) }} style={{ width: 64, height: 32 }} contentFit="contain" /> : null}
+                  {mfr?.image ? <Image source={imageSource(mfr.image, 64)} style={{ width: 64, height: 32 }} contentFit="contain" /> : null}
                   <View style={[styles.subThumb, !item.image && { backgroundColor: colors.gray100 }]}>
-                    {item.image ? <Image source={{ uri: imageUrl(item.image) }} style={StyleSheet.absoluteFill} contentFit="contain" /> : null}
+                    {item.image ? <Image source={imageSource(item.image, 64)} style={StyleSheet.absoluteFill} contentFit="contain" /> : null}
                   </View>
                 </View>
                 <View style={{ flex: 1 }}>

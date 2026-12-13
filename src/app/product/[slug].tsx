@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import { Car, ChevronLeft, FileText, Info, RefreshCw, ScrollText, ShoppingCart } from 'lucide-react-native';
 import { api } from '@/lib/api';
-import { imageUrl } from '@/lib/config';
+import { imageSource } from '@/lib/config';
 import { formatPrice } from '@/lib/format';
 import { colors, radius } from '@/lib/theme';
 import type { ProductDetail, SimilarProduct } from '@/lib/types';
@@ -143,7 +143,7 @@ export default function ProductScreen() {
                   onPress={() => router.push({ pathname: '/product/[slug]', params: { slug: s.slug } })}
                   style={({ pressed }) => [styles.similar, i > 0 && { borderTopWidth: 1, borderTopColor: colors.gray200 }, pressed && { backgroundColor: colors.gray50 }]}>
                   <View style={{ width: 56, height: 56 }}>
-                    {s.imageUrl ? <Image source={{ uri: imageUrl(s.imageUrl) }} style={StyleSheet.absoluteFill} contentFit="contain" /> : null}
+                    {s.imageUrl ? <Image source={imageSource(s.imageUrl, 56)} style={StyleSheet.absoluteFill} contentFit="contain" /> : null}
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text numberOfLines={2} style={{ fontSize: 14, fontWeight: '500' }}>

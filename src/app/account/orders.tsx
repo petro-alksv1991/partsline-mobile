@@ -5,7 +5,7 @@ import { Image } from 'expo-image';
 import { useQuery } from '@tanstack/react-query';
 import { Check, ChevronDown, Clock, FileText, Package, X } from 'lucide-react-native';
 import { api } from '@/lib/api';
-import { imageUrl } from '@/lib/config';
+import { imageSource } from '@/lib/config';
 import { formatPrice } from '@/lib/format';
 import { colors, radius, shadow } from '@/lib/theme';
 import type { Order } from '@/lib/types';
@@ -76,7 +76,7 @@ function OrderCard({ order, defaultOpen }: { order: Order; defaultOpen?: boolean
           {order.items.map((it) => (
             <Pressable key={it.id} style={styles.item} disabled={!it.productSlug} onPress={() => it.productSlug && router.push(`/product/${it.productSlug}`)}>
               <View style={styles.thumb}>
-                {it.image ? <Image source={{ uri: imageUrl(it.image) }} style={{ width: '100%', height: '100%' }} contentFit="contain" /> : <Package size={20} color={colors.gray300} />}
+                {it.image ? <Image source={imageSource(it.image, 56)} style={{ width: '100%', height: '100%' }} contentFit="contain" /> : <Package size={20} color={colors.gray300} />}
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: 14, fontWeight: '500' }} numberOfLines={2}>{it.title}</Text>

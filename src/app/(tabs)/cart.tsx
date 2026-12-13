@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Minus, Plus, ShoppingCart, X } from 'lucide-react-native';
-import { imageUrl } from '@/lib/config';
+import { imageSource } from '@/lib/config';
 import { formatPrice } from '@/lib/format';
 import { colors, radius } from '@/lib/theme';
 import { useConfig } from '@/lib/useConfig';
@@ -52,7 +52,7 @@ export default function CartScreen() {
                 <Pressable
                   style={styles.thumb}
                   onPress={() => item.slug && router.push({ pathname: '/product/[slug]', params: { slug: item.slug } })}>
-                  {item.image ? <Image source={{ uri: imageUrl(item.image) }} style={StyleSheet.absoluteFill} contentFit="contain" /> : null}
+                  {item.image ? <Image source={imageSource(item.image, 72)} style={StyleSheet.absoluteFill} contentFit="contain" /> : null}
                 </Pressable>
                 <View style={{ flex: 1, gap: 4 }}>
                   <View style={{ flexDirection: 'row', gap: 8 }}>

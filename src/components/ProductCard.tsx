@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { imageUrl } from '@/lib/config';
+import { imageSource } from '@/lib/config';
 import { formatPrice } from '@/lib/format';
 import { colors, radius, shadow } from '@/lib/theme';
 import type { ListProduct, Manufacturer } from '@/lib/types';
@@ -19,7 +19,7 @@ export const ProductCard = memo(function ProductCard({
   manufacturer?: Manufacturer | null;
   priority?: boolean;
 }) {
-  const img = imageUrl(p.images[0]?.url);
+  const img = imageSource(p.images[0]?.url, 112);
   const cartProduct = {
     id: p.id,
     slug: p.slug,
@@ -35,11 +35,11 @@ export const ProductCard = memo(function ProductCard({
       style={({ pressed }) => [styles.card, pressed && { backgroundColor: colors.gray50 }]}>
       <View style={styles.imageCol}>
         {manufacturer?.image ? (
-          <Image source={{ uri: imageUrl(manufacturer.image) }} style={styles.mfr} contentFit="contain" contentPosition="left" />
+          <Image source={imageSource(manufacturer.image, 84)} style={styles.mfr} contentFit="contain" contentPosition="left" />
         ) : null}
         <View style={styles.imageBox}>
           {img ? (
-            <Image source={{ uri: img }} style={StyleSheet.absoluteFill} contentFit="contain" priority={priority ? 'high' : 'normal'} transition={150} />
+            <Image source={img} style={StyleSheet.absoluteFill} contentFit="contain" priority={priority ? 'high' : 'normal'} transition={150} />
           ) : (
             <Text style={styles.noPhoto}>Photo indisponible</Text>
           )}

@@ -5,7 +5,7 @@ import { Image } from 'expo-image';
 import { useQuery } from '@tanstack/react-query';
 import { Calendar, ChevronDown, ChevronRight, ChevronUp, Gauge, Phone, Wrench } from 'lucide-react-native';
 import { api } from '@/lib/api';
-import { imageUrl } from '@/lib/config';
+import { imageSource } from '@/lib/config';
 import { colors, radius, shadow } from '@/lib/theme';
 import type { Maintenance } from '@/lib/types';
 import { Button, Empty, ErrorView, Loading } from '@/components/ui';
@@ -176,7 +176,7 @@ function Visit({ m }: { m: Maintenance }) {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
               {images.map((img, i) => (
                 <Pressable key={i} onPress={() => setViewer(i)}>
-                  <Image source={{ uri: imageUrl(img.url) }} style={styles.photo} contentFit="cover" accessibilityLabel="Photo d'entretien" />
+                  <Image source={imageSource(img.url, 84)} style={styles.photo} contentFit="cover" accessibilityLabel="Photo d'entretien" />
                 </Pressable>
               ))}
             </ScrollView>
@@ -200,7 +200,7 @@ function Meta({ icon, text }: { icon: React.ReactNode; text: string }) {
 function CatLine({ c, parent }: { c: Node; parent?: boolean }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: parent ? 0 : 16 }}>
-      {c.imageUrl ? <Image source={{ uri: imageUrl(c.imageUrl) }} style={{ width: 32, height: 32 }} contentFit="contain" /> : null}
+      {c.imageUrl ? <Image source={imageSource(c.imageUrl, 32)} style={{ width: 32, height: 32 }} contentFit="contain" /> : null}
       <Text style={{ fontSize: 14, fontWeight: parent ? '600' : '500', color: colors.gray900, flex: 1 }}>{c.name}</Text>
     </View>
   );

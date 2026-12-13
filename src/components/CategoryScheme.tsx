@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import Svg, { Line } from 'react-native-svg';
-import { imageUrl } from '@/lib/config';
+import { imageSource } from '@/lib/config';
 import { colors } from '@/lib/theme';
 import type { Scheme, SchemeMarker } from '@/lib/types';
 import { CopyButton } from './product-bits';
@@ -43,7 +43,7 @@ function SchemeFigure({
       <View style={{ height: stageH, alignItems: 'center', justifyContent: 'center' }}>
         <View style={{ width: fitted.w, height: fitted.h }}>
           <Image
-            source={{ uri: imageUrl(scheme.imageUrl) }}
+            source={imageSource(scheme.imageUrl, width)}
             style={StyleSheet.absoluteFill}
             contentFit="fill"
             onLoad={(e) => e.source.width && e.source.height && setRatio(e.source.width / e.source.height)}

@@ -3,7 +3,7 @@ import { FlatList, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X } from 'lucide-react-native';
-import { imageUrl } from '@/lib/config';
+import { imageSource } from '@/lib/config';
 import { colors } from '@/lib/theme';
 
 /** Галерея товару: гортання, точки, повноекранний перегляд. */
@@ -32,7 +32,7 @@ export function Gallery({ images, title }: { images: { url: string }[]; title: s
         renderItem={({ item, index: i }) => (
           <Pressable onPress={() => setViewer(i)}>
             <Image
-              source={{ uri: imageUrl(item.url) }}
+              source={imageSource(item.url, width)}
               style={{ width, height: h }}
               contentFit="contain"
               accessibilityLabel={title}
@@ -68,7 +68,7 @@ export function ImageViewer({ images, index, onClose }: { images: { url: string 
           initialScrollIndex={index ?? 0}
           getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
           keyExtractor={(img, i) => `v-${img.url}-${i}`}
-          renderItem={({ item }) => <Image source={{ uri: imageUrl(item.url) }} style={{ width, height: '100%' }} contentFit="contain" />}
+          renderItem={({ item }) => <Image source={imageSource(item.url, width)} style={{ width, height: '100%' }} contentFit="contain" />}
         />
         <Pressable style={[styles.close, { top: insets.top + 12 }]} onPress={onClose} accessibilityLabel="Fermer">
           <X size={26} color={colors.gray900} />

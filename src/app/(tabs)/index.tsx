@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Package } from 'lucide-react-native';
 import { api } from '@/lib/api';
-import { imageUrl } from '@/lib/config';
+import { imageSource } from '@/lib/config';
 import { colors, radius, shadow } from '@/lib/theme';
 import type { CategoryNode, Contact } from '@/lib/types';
 import { useVehicle } from '@/store/vehicle';
@@ -87,7 +87,7 @@ export default function Home() {
                   <View style={styles.catImage}>
                     {cat.image ? (
                       <Image
-                        source={{ uri: imageUrl(cat.image) }}
+                        source={imageSource(cat.image, 200)}
                         style={StyleSheet.absoluteFill}
                         contentFit="contain"
                         contentPosition="left"
