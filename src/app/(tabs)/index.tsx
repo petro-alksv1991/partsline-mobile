@@ -3,10 +3,9 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Package } from 'lucide-react-native';
-import { api } from '@/lib/api';
 import { imageSource } from '@/lib/config';
+import { HOME_CATEGORY_IMAGE_WIDTH, homeQuery } from '@/lib/home';
 import { colors, radius, shadow } from '@/lib/theme';
-import type { CategoryNode, Contact } from '@/lib/types';
 import { useVehicle } from '@/store/vehicle';
 import { TopBar } from '@/components/TopBar';
 import { BannerCarousel } from '@/components/BannerCarousel';
@@ -29,10 +28,7 @@ const BRANDS = [
 
 export default function Home() {
   const vehicle = useVehicle((s) => s.selectedVehicle);
-  const home = useQuery({
-    queryKey: ['home'],
-    queryFn: () => api<{ categories: CategoryNode[]; contact: Contact | null }>('/home'),
-  });
+  const home = useQuery(homeQuery);
   const contact = home.data?.contact;
 
   return (
@@ -87,7 +83,7 @@ export default function Home() {
                   <View style={styles.catImage}>
                     {cat.image ? (
                       <Image
-                        source={imageSource(cat.image, 200)}
+                        source={imageSource(cat.image, HOME_CATEGORY_IMAGE_WIDTH)}
                         style={StyleSheet.absoluteFill}
                         contentFit="contain"
                         contentPosition="left"

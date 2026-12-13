@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useCallback, useState } from 'react';
 import { Platform } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -8,47 +8,46 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from '@/lib/query';
 import { colors } from '@/lib/theme';
+import { useStartup } from '@/lib/startup';
 import { useAuth } from '@/store/auth';
+import { StartupScreen } from '@/components/StartupScreen';
 import { Toast } from '@/components/Toast';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
   const hydrated = useAuth((s) => s.hydrated);
-
-  useEffect(() => {
-    useAuth.getState().hydrate();
-  }, []);
-
-  useEffect(() => {
-    if (hydrated) SplashScreen.hideAsync().catch(() => {});
-  }, [hydrated]);
-
-  if (!hydrated) return null;
+  // StartupScreen ховає нативний сплеш, щойно покаже свою картинку.
+  const { progress, ready } = useStartup();
+  const [loading, setLoading] = useState(true);
+  const onLoaded = useCallback(() => setLoading(false), []);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <StatusBar style="light" />
-          <Stack
-            screenOptions={{
-              headerStyle: { backgroundColor: colors.black },
-              headerTintColor: colors.white,
-              headerTitleStyle: { fontWeight: '600' },
-              headerBackButtonDisplayMode: 'minimal',
-              contentStyle: { backgroundColor: colors.white },
-              animation: Platform.OS === 'android' ? 'slide_from_right' : 'default',
-            }}>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="search" options={{ headerShown: false, animation: 'fade' }} />
-            <Stack.Screen name="vehicle" options={{ title: 'Mon véhicule', presentation: 'modal' }} />
-            <Stack.Screen name="checkout" options={{ title: 'Commande' }} />
-            <Stack.Screen name="auth/login" options={{ title: 'Connexion' }} />
-            <Stack.Screen name="auth/register" options={{ title: 'Inscription' }} />
-            <Stack.Screen name="auth/forgot" options={{ title: 'Mot de passe oublié' }} />
-          </Stack>
+          {hydrated ? (
+            <Stack
+              screenOptions={{
+                headerStyle: { backgroundColor: colors.black },
+                headerTintColor: colors.white,
+                headerTitleStyle: { fontWeight: '600' },
+                headerBackButtonDisplayMode: 'minimal',
+                contentStyle: { backgroundColor: colors.white },
+                animation: Platform.OS === 'android' ? 'slide_from_right' : 'default',
+              }}>
+              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen name="search" options={{ headerShown: false, animation: 'fade' }} />
+              <Stack.Screen name="vehicle" options={{ title: 'Mon véhicule', presentation: 'modal' }} />
+              <Stack.Screen name="checkout" options={{ title: 'Commande' }} />
+              <Stack.Screen name="auth/login" options={{ title: 'Connexion' }} />
+              <Stack.Screen name="auth/register" options={{ title: 'Inscription' }} />
+              <Stack.Screen name="auth/forgot" options={{ title: 'Mot de passe oublié' }} />
+            </Stack>
+          ) : null}
           <Toast />
+          {loading ? <StartupScreen progress={progress} ready={ready} onFinish={onLoaded} /> : null}
         </QueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
