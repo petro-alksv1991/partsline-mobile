@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Calendar, Car, ChevronRight, ClipboardList, History, KeyRound, LogOut, MapPin, User as UserIcon, UserPlus } from 'lucide-react-native';
 import type { ComponentType } from 'react';
 import { api } from '@/lib/api';
+import { unregisterPush } from '@/lib/push';
 import { colors, radius, shadow } from '@/lib/theme';
 import { useAuth } from '@/store/auth';
 import { Button } from '@/components/ui';
@@ -21,6 +22,8 @@ export default function Account() {
   });
 
   async function logout() {
+    // Обидва запити захоплюють Bearer-токен синхронно, до signOutLocal().
+    void unregisterPush();
     api('/auth/logout', { method: 'POST' }).catch(() => {});
     signOutLocal();
     qc.clear();

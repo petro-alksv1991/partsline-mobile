@@ -9,6 +9,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from '@/lib/query';
 import { colors } from '@/lib/theme';
 import { useStartup } from '@/lib/startup';
+import { usePushNotifications } from '@/lib/push';
 import { useAuth } from '@/store/auth';
 import { StartupScreen } from '@/components/StartupScreen';
 import { Toast } from '@/components/Toast';
@@ -21,6 +22,8 @@ export default function RootLayout() {
   const { progress, ready } = useStartup();
   const [loading, setLoading] = useState(true);
   const onLoaded = useCallback(() => setLoading(false), []);
+  // Навігатор з'являється після гідратації — тоді ж можна відкривати екран зі сповіщення.
+  usePushNotifications(hydrated);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
