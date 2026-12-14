@@ -24,6 +24,7 @@ const OWNER: Record<string, TabName> = {
   account: 'account',
   auth: 'account',
   checkout: 'cart',
+  garage: 'garage',
   service: 'garage',
   messages: 'garage',
 };
