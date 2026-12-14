@@ -83,7 +83,7 @@ export default function Home() {
           <View style={styles.brands}>
             {BRANDS.map((b) => (
               <View key={b.name} style={styles.brand}>
-                <Image source={b.src} style={{ width: '100%', height: 40 }} contentFit="contain" accessibilityLabel={b.name} />
+                <Image source={b.src} style={styles.brandLogo} contentFit="contain" accessibilityLabel={b.name} />
               </View>
             ))}
           </View>
@@ -113,8 +113,26 @@ const styles = StyleSheet.create({
   catImage: { width: '42%', height: 96, justifyContent: 'center' },
   catTitle: { flex: 1, textAlign: 'right', fontSize: 16, fontWeight: '700', color: colors.gray900, lineHeight: 22 },
   catDesc: { marginTop: 8, fontSize: 14, color: colors.gray600, lineHeight: 21 },
-  brands: { marginTop: 20, flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  brand: { width: '47%', flexGrow: 1, borderWidth: 1, borderColor: colors.gray200, borderRadius: radius.xl, paddingVertical: 16, paddingHorizontal: 12, alignItems: 'center', ...shadow.card, shadowOpacity: 0.04 },
+  brands: { marginTop: 24, flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
+  brand: {
+    width: '47%',
+    flexGrow: 1,
+    height: 90,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.gray200,
+    borderRadius: 14,
+    paddingVertical: 16,
+    paddingHorizontal: 12,
+    shadowColor: '#000',
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 1,
+  },
+  brandLogo: { width: '100%', height: 56 },
   question: { borderTopWidth: 1, borderTopColor: colors.gray200, backgroundColor: colors.gray50, padding: 16 },
   footerBar: { backgroundColor: colors.blue700, padding: 14 },
 });
