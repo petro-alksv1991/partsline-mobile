@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 import { CircleCheck, CreditCard, MapPin } from 'lucide-react-native';
 import { api, ApiError } from '@/lib/api';
@@ -24,7 +23,6 @@ type CreatedOrder = { id: number; accessToken: string; totals: { subtotal: numbe
 
 /** Кроки 2–4 оформлення замовлення (як app/cart/page.tsx). */
 export default function Checkout() {
-  const insets = useSafeAreaInsets();
   const qc = useQueryClient();
   const { items, clear } = useCart();
   const token = useAuth((s) => s.token);
@@ -136,7 +134,7 @@ export default function Checkout() {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.gray50 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
       <Stepper steps={STEPS} current={step} />
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
         {step === 2 ? (
           <>
             <Text style={styles.h}>Mode de livraison</Text>

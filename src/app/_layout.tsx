@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -13,6 +13,7 @@ import { usePushNotifications } from '@/lib/push';
 import { useAuth } from '@/store/auth';
 import { StartupScreen } from '@/components/StartupScreen';
 import { Toast } from '@/components/Toast';
+import { AppTabBar } from '@/components/AppTabBar';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -31,6 +32,7 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <StatusBar style="light" />
           {hydrated ? (
+            <View style={{ flex: 1, backgroundColor: colors.white }}>
             <Stack
               screenOptions={{
                 headerStyle: { backgroundColor: colors.black },
@@ -50,6 +52,9 @@ export default function RootLayout() {
               <Stack.Screen name="auth/register" options={{ title: 'Inscription' }} />
               <Stack.Screen name="auth/forgot" options={{ title: 'Mot de passe oublié' }} />
             </Stack>
+            {/* Панель вкладок під усіма екранами, а не лише всередині (tabs). */}
+            <AppTabBar />
+            </View>
           ) : null}
           <Toast />
           {loading ? <StartupScreen progress={progress} ready={ready} onFinish={onLoaded} /> : null}

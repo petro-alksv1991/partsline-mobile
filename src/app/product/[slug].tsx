@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import { Car, ChevronLeft, FileText, Info, RefreshCw, ScrollText, ShoppingCart } from 'lucide-react-native';
 import { api } from '@/lib/api';
@@ -21,7 +20,6 @@ const COMPATIBILITY_INFO =
 
 export default function ProductScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
-  const insets = useSafeAreaInsets();
   const [qty, setQty] = useState(1);
   const q = useQuery({
     queryKey: ['product', slug],
@@ -51,7 +49,7 @@ export default function ProductScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.white }}>
       <Stack.Screen options={{ title: p.category?.name ?? '' }} />
-      <ScrollView contentContainerStyle={{ paddingBottom: 110 + insets.bottom }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 110 }}>
         {p.category ? (
           <Pressable
             style={styles.back}
@@ -159,7 +157,7 @@ export default function ProductScreen() {
         </View>
       </ScrollView>
 
-      <View style={[styles.bottom, { paddingBottom: insets.bottom + 12 }]}>
+      <View style={[styles.bottom, { paddingBottom: 12 }]}>
         <View>
           <Text style={{ fontSize: 18, fontWeight: '600' }}>{formatPrice(p.price)}</Text>
           <Text style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>TVA incluse</Text>
