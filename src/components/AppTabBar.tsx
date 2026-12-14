@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { colors } from '@/lib/theme';
+import { useAuth } from '@/store/auth';
 import { cartCount, useCart } from '@/store/cart';
 
 type TabName = 'index' | 'catalog' | 'garage' | 'cart' | 'account';
@@ -35,6 +36,9 @@ export function AppTabBar() {
   const insets = useSafeAreaInsets();
   const segments = useSegments() as string[];
   const count = useCart((s) => cartCount(s.items));
+  const loggedIn = useAuth((s) => !!s.token);
+  // «Мій гараж» має сенс лише для залогіненого користувача.
+  const tabs = loggedIn ? TABS : TABS.filter((t) => t.name !== 'garage');
   const [active, setActive] = useState<TabName>('index');
   const keyboard = useKeyboardVisible();
   const [width, setWidth] = useState(0);
@@ -51,13 +55,13 @@ export function AppTabBar() {
     router.navigate(tab.href);
   };
 
-  const index = TABS.findIndex((t) => t.name === active);
+  const index = tabs.findIndex((t) => t.name === active);
 
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
       <View style={styles.row} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
-        {width > 0 ? <Indicator index={index} tabWidth={width / TABS.length} /> : null}
-        {TABS.map((tab) => (
+        {width > 0 && index >= 0 ? <Indicator index={index} tabWidth={width / tabs.length} /> : null}
+        {tabs.map((tab) => (
           <TabItem
             key={tab.name}
             tab={tab}
