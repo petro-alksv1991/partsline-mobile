@@ -1,4 +1,4 @@
-import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
@@ -43,29 +43,6 @@ export default function Home() {
           <Text style={styles.h1}>Trouvez vos pièces</Text>
           <Text style={styles.sub}>EUR • Recherche par immatriculation, VIN ou véhicule</Text>
           <View style={{ marginTop: 20 }}>{vehicle ? <VehicleInfoCard /> : <VehicleSearchPanel />}</View>
-
-          {contact ? (
-            <View style={[styles.contact]}>
-              <Text style={{ fontSize: 18, fontWeight: '600' }}>{contact.title}</Text>
-              {contact.subtitle ? <Text style={[styles.sub, { fontSize: 14 }]}>{contact.subtitle}</Text> : null}
-              {contact.phone ? (
-                <View style={{ marginTop: 14 }}>
-                  <Text style={styles.caption}>TÉLÉPHONE</Text>
-                  <Pressable onPress={() => Linking.openURL(`tel:${contact.phone!.replace(/\s+/g, '')}`)}>
-                    <Text style={styles.contactValue}>{contact.phone}</Text>
-                  </Pressable>
-                </View>
-              ) : null}
-              {contact.email ? (
-                <View style={{ marginTop: 10 }}>
-                  <Text style={styles.caption}>EMAIL</Text>
-                  <Pressable onPress={() => Linking.openURL(`mailto:${contact.email}`)}>
-                    <Text style={[styles.contactValue, { fontSize: 15, fontWeight: '500' }]}>{contact.email}</Text>
-                  </Pressable>
-                </View>
-              ) : null}
-            </View>
-          ) : null}
         </View>
 
         <View style={[styles.section, { paddingTop: 0 }]}>
@@ -131,9 +108,6 @@ const styles = StyleSheet.create({
   section: { paddingHorizontal: 16, paddingVertical: 32 },
   h1: { fontSize: 24, fontWeight: '600', color: colors.gray900 },
   sub: { color: colors.gray600, marginTop: 4, fontSize: 15 },
-  caption: { fontSize: 12, color: colors.gray500, letterSpacing: 0.5 },
-  contact: { marginTop: 24, borderWidth: 1, borderColor: colors.gray200, borderRadius: radius['2xl'], padding: 16 },
-  contactValue: { fontSize: 17, fontWeight: '600', color: colors.gray900, marginTop: 2 },
   catCard: { backgroundColor: colors.white, borderRadius: radius['2xl'], padding: 16, ...shadow.card, shadowOpacity: 0.12, shadowRadius: 8 },
   catRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   catImage: { width: '42%', height: 96, justifyContent: 'center' },
