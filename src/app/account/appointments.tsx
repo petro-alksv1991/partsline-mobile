@@ -1,12 +1,12 @@
 import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
-import { Stack, router } from 'expo-router';
+import { Stack } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { Calendar, Car } from 'lucide-react-native';
+import { Car } from 'lucide-react-native';
 import { api } from '@/lib/api';
 import { useMarkAppointmentNotificationsSeen } from '@/lib/appointment-notifications';
 import { colors, radius, shadow } from '@/lib/theme';
 import type { Appointment } from '@/lib/types';
-import { Button, Empty, ErrorView, Loading } from '@/components/ui';
+import { Empty, ErrorView, Loading } from '@/components/ui';
 import { RequireAuth } from '@/components/RequireAuth';
 
 const fmt = (iso: string) =>
@@ -42,7 +42,6 @@ function History() {
       data={q.data?.appointments ?? []}
       keyExtractor={(a) => String(a.id)}
       refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} />}
-      ListHeaderComponent={<Button title="Prendre rendez-vous" variant="brand" icon={<Calendar size={18} color={colors.white} />} onPress={() => router.navigate('/service')} />}
       ListEmptyComponent={<Empty text="Aucun rendez-vous pour le moment." />}
       renderItem={({ item }) => {
         const st = statusOf(item);

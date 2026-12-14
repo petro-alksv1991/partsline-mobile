@@ -83,12 +83,14 @@ const isAppointment = (m: Message | null) => m?.data?.type === 'appointment';
 function refreshAppointments() {
   void queryClient.invalidateQueries({ queryKey: ['appointments'] });
   void queryClient.invalidateQueries({ queryKey: ['notifications'] });
+  void queryClient.invalidateQueries({ queryKey: ['messages'] });
 }
 
+/** Сповіщення з messageId вже лежить у розділі «Messages»; старі (без нього) — у записах. */
 function openFromNotification(m: Message | null) {
   if (!isAppointment(m)) return;
   refreshAppointments();
-  router.push('/account/appointments');
+  router.push(m?.data?.messageId ? '/messages' : '/account/appointments');
 }
 
 /** Підключається один раз у кореневому layout, коли навігатор уже змонтовано. */

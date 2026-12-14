@@ -159,3 +159,13 @@ export type Maintenance = {
     categories: { id: number; name: string; imageUrl: string | null; parent: { id: number; name: string; imageUrl: string | null } | null }[];
   }[];
 };
+
+export type ClientMessage = {
+  id: number;
+  scheduleId: number | null;
+  kind: 'confirmation' | 'rejection' | 'reminder';
+  title: string;
+  body: string;
+  read: boolean;
+  createdAt: string;
+};

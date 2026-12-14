@@ -93,6 +93,10 @@ export function vehicleBrandLogoUrl(mfrName?: string | null): string | null {
     .replace(/[_/]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  const slug = BRAND_SLUGS[key] ?? BRAND_SLUGS[key.replace(/-/g, ' ')];
+  const lookup = (k: string) => BRAND_SLUGS[k] ?? BRAND_SLUGS[k.replace(/-/g, ' ')];
+  let slug = lookup(key);
+  // Довільний текст на кшталт «Audi Q8» або «Land Rover Evoque»: марка — перші слова.
+  const words = key.split(' ');
+  for (let n = Math.min(3, words.length - 1); !slug && n > 0; n--) slug = lookup(words.slice(0, n).join(' '));
   return slug ? `${LOGO_BASE}/${slug}.png` : null;
 }

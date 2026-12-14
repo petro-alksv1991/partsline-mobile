@@ -45,6 +45,7 @@ export default function RootLayout() {
               <Stack.Screen name="vehicle" options={{ title: 'Mon véhicule', presentation: 'modal' }} />
               <Stack.Screen name="checkout" options={{ title: 'Commande' }} />
               <Stack.Screen name="service" options={{ title: 'Prendre rendez-vous' }} />
+              <Stack.Screen name="messages" options={{ title: 'Messages' }} />
               <Stack.Screen name="auth/login" options={{ title: 'Connexion' }} />
               <Stack.Screen name="auth/register" options={{ title: 'Inscription' }} />
               <Stack.Screen name="auth/forgot" options={{ title: 'Mot de passe oublié' }} />
