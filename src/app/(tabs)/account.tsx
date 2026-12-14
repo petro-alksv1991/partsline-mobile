@@ -1,22 +1,59 @@
+import { useCallback } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { router, type Href } from 'expo-router';
+import { router, useFocusEffect, type Href } from 'expo-router';
+import { Image } from 'expo-image';
+import { setStatusBarStyle } from 'expo-status-bar';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
-import { Calendar, Car, ChevronRight, ClipboardList, History, KeyRound, LogOut, MapPin, User as UserIcon, UserPlus } from 'lucide-react-native';
-import type { ComponentType } from 'react';
+import {
+  Briefcase,
+  ChevronRight,
+  ClipboardList,
+  Info,
+  KeyRound,
+  LogOut,
+  Mail,
+  MapPin,
+  ShieldCheck,
+  ShoppingCart,
+  Truck,
+  User as UserIcon,
+  UserPlus,
+  Users,
+} from 'lucide-react-native';
+import type { ComponentType, ReactNode } from 'react';
 import { api } from '@/lib/api';
-import { useAppointmentNotification } from '@/lib/appointment-notifications';
 import { unregisterPush } from '@/lib/push';
 import { colors, radius, shadow } from '@/lib/theme';
 import { useAuth } from '@/store/auth';
 import { Button } from '@/components/ui';
 import { InfoLinks } from '@/components/InfoLinks';
 
-type Icon = ComponentType<{ size?: number; color?: string }>;
+type Icon = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
+
+const hero = require('@/assets/images/account-hero.jpg');
+
+const ABOUT: { icon: Icon; label: string; href: Href }[] = [
+  { icon: Users, label: 'Qui sommes-nous ?', href: '/info/about' },
+  { icon: Truck, label: 'Informations livraison', href: '/info/livraison' },
+  { icon: ShieldCheck, label: 'Retours et garanties', href: '/info/retours' },
+  { icon: Mail, label: 'Contact', href: '/contact' },
+  { icon: Briefcase, label: 'Carrière', href: '/info/careers' },
+];
 
 export default function Account() {
   const { token, user, signOutLocal } = useAuth();
   const qc = useQueryClient();
-  const hasUnseen = useAppointmentNotification();
+  const insets = useSafeAreaInsets();
+
+  // Нова біла шапка (лише для залогінених) — потрібен темний статус-бар.
+  useFocusEffect(
+    useCallback(() => {
+      if (!token) return;
+      setStatusBarStyle('dark');
+      return () => setStatusBarStyle('light');
+    }, [token]),
+  );
 
   async function logout() {
     // Обидва запити захоплюють Bearer-токен синхронно, до signOutLocal().
@@ -30,7 +67,7 @@ export default function Account() {
     return (
       <ScrollView style={{ flex: 1, backgroundColor: colors.gray50 }} contentContainerStyle={{ padding: 16, gap: 16 }}>
         <View style={styles.guest}>
-          <View style={styles.avatar}>
+          <View style={[styles.avatar, { backgroundColor: colors.black }]}>
             <UserIcon size={28} color={colors.white} />
           </View>
           <Text style={{ fontSize: 20, fontWeight: '700' }}>Compte</Text>
@@ -48,69 +85,100 @@ export default function Account() {
   const name = [user?.firstName, user?.lastName].filter(Boolean).join(' ') || user?.email;
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.gray50 }} contentContainerStyle={{ padding: 16, gap: 16 }}>
-      <View style={styles.head}>
-        <View style={[styles.avatar, { backgroundColor: colors.brandRed }]}>
-          <Text style={{ color: colors.white, fontSize: 20, fontWeight: '700' }}>{(name || '?').charAt(0).toUpperCase()}</Text>
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={{ color: colors.white, fontWeight: '700', fontSize: 16 }} numberOfLines={1}>{name}</Text>
-          <Text style={{ color: colors.gray400, fontSize: 13 }} numberOfLines={1}>{user?.email}</Text>
-          {user?.role === 'USER_PRO' ? <Text style={styles.pro}>PRO</Text> : null}
-        </View>
+    <ScrollView style={styles.screen} contentContainerStyle={{ paddingBottom: 24 }}>
+      <View style={{ paddingTop: insets.top, backgroundColor: colors.white }}>
+        <Image source={hero} style={styles.hero} contentFit="cover" />
       </View>
 
-      <Group>
-        <Item icon={Car} label="Mon garage" href="/account/garage" />
-        <Item icon={Calendar} label="Prendre rendez-vous" href="/service" dot={hasUnseen} />
-        <Item icon={History} label="Mes rendez-vous" href="/account/appointments" />
-        <Item icon={ClipboardList} label="Commandes" href="/account/orders" last />
-      </Group>
-      <Group title="Profil">
-        <Item icon={UserIcon} label="Mes informations" href="/account/profile" />
-        <Item icon={MapPin} label="Adresse" href="/account/address" />
-        <Item icon={KeyRound} label="Mot de passe" href="/account/password" last />
-      </Group>
-      <InfoLinks />
-      <Pressable onPress={logout} style={styles.logout}>
-        <LogOut size={18} color={colors.red600} />
-        <Text style={{ color: colors.red600, fontWeight: '600' }}>Se déconnecter</Text>
-      </Pressable>
+      <View style={styles.body}>
+        <Pressable onPress={() => router.push('/account/profile')} style={({ pressed }) => [styles.card, styles.profile, pressed && styles.pressed]}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>{(name || '?').charAt(0).toUpperCase()}</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.name} numberOfLines={1}>{name}</Text>
+            <Text style={styles.email} numberOfLines={1}>{user?.email}</Text>
+            {user?.role === 'USER_PRO' ? <Text style={styles.pro}>PRO</Text> : null}
+          </View>
+          <ChevronRight size={22} color={colors.gray900} />
+        </Pressable>
+
+        <Section icon={UserIcon} title="Mon compte">
+          <Item icon={ClipboardList} label="Commandes" href="/account/orders" />
+          <Item icon={UserIcon} label="Mes informations" href="/account/profile" />
+          <Item icon={MapPin} label="Adresse" href="/account/address" />
+          <Item icon={KeyRound} label="Mot de passe" href="/account/password" />
+          <Item icon={ShoppingCart} label="Panier" href="/cart" last />
+        </Section>
+
+        <Section icon={Info} title="À propos">
+          {ABOUT.map((a, i) => (
+            <Item key={a.label} icon={a.icon} label={a.label} href={a.href} last={i === ABOUT.length - 1} />
+          ))}
+        </Section>
+
+        <Pressable onPress={logout} style={({ pressed }) => [styles.card, styles.logout, pressed && styles.pressed]}>
+          <LogOut size={20} color={colors.red600} />
+          <Text style={{ color: colors.red600, fontWeight: '600', fontSize: 16 }}>Se déconnecter</Text>
+        </Pressable>
+      </View>
     </ScrollView>
   );
 }
 
-function Group({ title, children }: { title?: string; children: React.ReactNode }) {
+function Section({ icon: I, title, children }: { icon: Icon; title: string; children: ReactNode }) {
   return (
-    <View style={{ gap: 8 }}>
-      {title ? <Text style={styles.groupTitle}>{title}</Text> : null}
-      <View style={styles.group}>{children}</View>
+    <View style={{ gap: 10 }}>
+      <View style={styles.sectionHead}>
+        <I size={26} color={colors.brandRed} strokeWidth={1.8} />
+        <Text style={styles.sectionTitle}>{title}</Text>
+      </View>
+      <View style={styles.card}>{children}</View>
     </View>
   );
 }
 
-function Item({ icon: I, label, href, last, dot }: { icon: Icon; label: string; href: Href; last?: boolean; dot?: boolean }) {
+function Item({ icon: I, label, href, last }: { icon: Icon; label: string; href: Href; last?: boolean }) {
   return (
-    <Pressable onPress={() => router.push(href)} style={({ pressed }) => [styles.item, !last && styles.itemBorder, pressed && { backgroundColor: colors.gray50 }]}>
-      <View>
-        <I size={20} color={colors.gray700} />
-        {dot ? <View style={styles.dot} /> : null}
+    <Pressable onPress={() => router.push(href)} style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
+      <View style={styles.itemIcon}>
+        <I size={24} color={colors.brandRed} strokeWidth={1.8} />
       </View>
-      <Text style={{ flex: 1, fontSize: 15, color: colors.gray900 }}>{label}</Text>
-      <ChevronRight size={18} color={colors.gray400} />
+      <View style={[styles.itemMain, !last && styles.itemBorder]}>
+        <Text style={styles.itemLabel}>{label}</Text>
+        <ChevronRight size={20} color={colors.gray900} />
+      </View>
     </Pressable>
   );
 }
 
+const cardShadow = {
+  shadowColor: '#000',
+  shadowOpacity: 0.07,
+  shadowRadius: 10,
+  shadowOffset: { width: 0, height: 3 },
+  elevation: 3,
+};
+
 const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: '#f4f4f5' },
+  hero: { width: '100%', aspectRatio: 726 / 215 },
+  body: { paddingHorizontal: 16, gap: 18, marginTop: -14 },
+  card: { backgroundColor: colors.white, borderRadius: 18, overflow: 'hidden', ...cardShadow },
+  pressed: { opacity: 0.75 },
+  profile: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, overflow: 'visible' },
   guest: { backgroundColor: colors.white, borderRadius: radius.xl, padding: 20, alignItems: 'center', gap: 12, ...shadow.card },
-  avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.black, alignItems: 'center', justifyContent: 'center' },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.black, borderRadius: radius.xl, padding: 16 },
-  pro: { alignSelf: 'flex-start', marginTop: 4, backgroundColor: colors.orange, color: colors.white, fontSize: 11, fontWeight: '700', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: 'hidden' },
-  groupTitle: { fontSize: 13, fontWeight: '600', color: colors.gray500, textTransform: 'uppercase', paddingHorizontal: 4 },
-  group: { backgroundColor: colors.white, borderRadius: radius.xl, overflow: 'hidden', ...shadow.card },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 15 },
+  avatar: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.brandRed, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { color: colors.white, fontSize: 26, fontWeight: '700' },
+  name: { fontSize: 18, fontWeight: '700', color: colors.gray900 },
+  email: { fontSize: 14, color: colors.gray600, marginTop: 2 },
+  pro: { alignSelf: 'flex-start', marginTop: 4, backgroundColor: colors.orange, color: colors.white, fontSize: 11, fontWeight: '700', paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.full, overflow: 'hidden' },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4 },
+  sectionTitle: { fontSize: 20, fontWeight: '700', color: colors.gray900 },
+  item: { flexDirection: 'row', alignItems: 'center', paddingLeft: 16 },
+  itemIcon: { width: 28, alignItems: 'center' },
+  itemMain: { flex: 1, flexDirection: 'row', alignItems: 'center', marginLeft: 14, paddingRight: 16, paddingVertical: 15 },
   itemBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.gray200 },
-  dot: { position: 'absolute', top: -2, left: -2, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.brandRed, borderWidth: 1.5, borderColor: colors.white },
-  logout: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 14, borderRadius: radius.xl, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.red100 },
+  itemLabel: { flex: 1, fontSize: 16, fontWeight: '500', color: colors.gray900 },
+  logout: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 15, borderWidth: 1, borderColor: colors.red100 },
 });

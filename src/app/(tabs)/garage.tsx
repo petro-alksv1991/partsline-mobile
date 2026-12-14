@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Stack, router } from 'expo-router';
+import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { useQuery } from '@tanstack/react-query';
 import { Calendar, ChevronDown, ChevronRight, ChevronUp, Gauge, Phone, Wrench } from 'lucide-react-native';
@@ -69,7 +69,6 @@ function groupByCar(ms: Maintenance[]): CarGroup[] {
 export default function Garage() {
   return (
     <>
-      <Stack.Screen options={{ title: 'Mon garage' }} />
       <RequireAuth>
         <GarageContent />
       </RequireAuth>
