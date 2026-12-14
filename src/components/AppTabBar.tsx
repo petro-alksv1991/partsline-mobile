@@ -3,6 +3,8 @@ import { Keyboard, Platform, Pressable, StyleSheet, Text, View } from 'react-nat
 import { router, useSegments, type Href } from 'expo-router';
 import { Car, House, LayoutGrid, ShoppingCart, User, type LucideIcon } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import * as Haptics from 'expo-haptics';
 import { colors } from '@/lib/theme';
 import { cartCount, useCart } from '@/store/cart';
 
@@ -35,6 +37,7 @@ export function AppTabBar() {
   const count = useCart((s) => cartCount(s.items));
   const [active, setActive] = useState<TabName>('index');
   const keyboard = useKeyboardVisible();
+  const [width, setWidth] = useState(0);
 
   // На екранах без «власника» (товар, категорія, пошук) лишаємо підсвіченою останню вкладку.
   const next = segments[0] === '(tabs)' ? ((segments[1] as TabName | undefined) ?? 'index') : OWNER[segments[0] ?? ''];
@@ -48,35 +51,101 @@ export function AppTabBar() {
     router.navigate(tab.href);
   };
 
+  const index = TABS.findIndex((t) => t.name === active);
+
   return (
-    <View style={[styles.bar, { height: 66 + insets.bottom, paddingBottom: insets.bottom + 5 }]}>
-      {TABS.map((tab) => {
-        const focused = tab.name === active;
-        const color = focused ? colors.brandRed : colors.gray900;
-        const badge = tab.name === 'cart' && count > 0 ? (count > 99 ? '99+' : String(count)) : null;
-        return (
-          <Pressable
+    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+      <View style={styles.row} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+        {width > 0 ? <Indicator index={index} tabWidth={width / TABS.length} /> : null}
+        {TABS.map((tab) => (
+          <TabItem
             key={tab.name}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: focused }}
-            accessibilityLabel={tab.title}
+            tab={tab}
+            focused={tab.name === active}
+            badge={tab.name === 'cart' && count > 0 ? (count > 99 ? '99+' : String(count)) : null}
             onPress={() => open(tab)}
-            style={[styles.item, focused && { backgroundColor: colors.red50 }]}>
-            <View>
-              <tab.Icon size={24} color={color} />
-              {badge ? (
-                <View style={styles.badge}>
-                  <Text style={styles.badgeText}>{badge}</Text>
-                </View>
-              ) : null}
-            </View>
-            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.label, { color }]}>
-              {tab.title}
-            </Text>
-          </Pressable>
-        );
-      })}
+          />
+        ))}
+      </View>
     </View>
+  );
+}
+
+const SPRING = { damping: 18, stiffness: 220, mass: 0.6 };
+
+/** Тонка червона риска над активною вкладкою, що плавно переїжджає між ними. */
+function Indicator({ index, tabWidth }: { index: number; tabWidth: number }) {
+  const x = useSharedValue(index * tabWidth);
+  useEffect(() => {
+    x.set(withSpring(index * tabWidth, SPRING));
+  }, [index, tabWidth, x]);
+  const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value + (tabWidth - INDICATOR_W) / 2 }] }));
+  return <Animated.View pointerEvents="none" style={[styles.indicator, style]} />;
+}
+
+function TabItem({
+  tab,
+  focused,
+  badge,
+  onPress,
+}: {
+  tab: (typeof TABS)[number];
+  focused: boolean;
+  badge: string | null;
+  onPress: () => void;
+}) {
+  const progress = useSharedValue(focused ? 1 : 0);
+  const press = useSharedValue(1);
+
+  useEffect(() => {
+    progress.set(withTiming(focused ? 1 : 0, { duration: 220 }));
+  }, [focused, progress]);
+
+  const pill = useAnimatedStyle(() => ({
+    opacity: progress.value,
+    transform: [{ scaleX: 0.6 + progress.value * 0.4 }],
+  }));
+  const icon = useAnimatedStyle(() => ({
+    transform: [{ scale: press.value }, { translateY: -progress.value }],
+  }));
+
+  const color = focused ? colors.brandRed : colors.gray500;
+
+  return (
+    <Pressable
+      accessibilityRole="tab"
+      accessibilityState={{ selected: focused }}
+      accessibilityLabel={badge ? `${tab.title}, ${badge}` : tab.title}
+      onPressIn={() => {
+        press.set(withSpring(0.88, SPRING));
+      }}
+      onPressOut={() => {
+        press.set(withSpring(1, SPRING));
+      }}
+      onPress={() => {
+        if (!focused && Platform.OS !== 'web') Haptics.selectionAsync();
+        onPress();
+      }}
+      style={styles.item}>
+      <View style={styles.iconWrap}>
+        <Animated.View style={[styles.pill, pill]} />
+        <Animated.View style={icon}>
+          <tab.Icon size={22} color={color} strokeWidth={focused ? 2.4 : 1.9} />
+        </Animated.View>
+        {badge ? (
+          <View style={styles.badge}>
+            <Text style={styles.badgeText}>{badge}</Text>
+          </View>
+        ) : null}
+      </View>
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.8}
+        style={[styles.label, { color: focused ? colors.gray900 : colors.gray500 }, focused && styles.labelActive]}>
+        {tab.title}
+      </Text>
+    </Pressable>
   );
 }
 
@@ -93,28 +162,55 @@ function useKeyboardVisible() {
   return visible;
 }
 
+const INDICATOR_W = 28;
+
 const styles = StyleSheet.create({
   bar: {
-    flexDirection: 'row',
     backgroundColor: colors.white,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.gray200,
-    paddingTop: 5,
-    paddingHorizontal: 2,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    paddingTop: 8,
+    paddingHorizontal: 6,
+    // М'яка тінь угору замість жорсткої лінії.
+    shadowColor: '#000',
+    shadowOpacity: 0.07,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: -4 },
+    elevation: 16,
   },
-  item: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 14, marginHorizontal: 2 },
-  label: { fontSize: 11, fontWeight: '600', letterSpacing: -0.2, marginTop: 2 },
+  row: { flexDirection: 'row' },
+  indicator: {
+    position: 'absolute',
+    top: -8,
+    left: 0,
+    width: INDICATOR_W,
+    height: 3,
+    borderBottomLeftRadius: 3,
+    borderBottomRightRadius: 3,
+    backgroundColor: colors.brandRed,
+  },
+  item: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 2 },
+  iconWrap: { width: 56, height: 32, alignItems: 'center', justifyContent: 'center' },
+  pill: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: 16,
+    backgroundColor: colors.red50,
+  },
+  label: { fontSize: 11, fontWeight: '500', letterSpacing: -0.1, marginTop: 3 },
+  labelActive: { fontWeight: '700' },
   badge: {
     position: 'absolute',
-    top: -4,
-    left: 16,
+    top: -2,
+    left: 30,
     minWidth: 18,
     height: 18,
     borderRadius: 9,
     paddingHorizontal: 4,
     backgroundColor: colors.brandRed,
+    borderWidth: 2,
+    borderColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeText: { color: colors.white, fontSize: 11, fontWeight: '600' },
+  badgeText: { color: colors.white, fontSize: 10, fontWeight: '700', lineHeight: 12 },
 });
