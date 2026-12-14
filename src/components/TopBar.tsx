@@ -1,25 +1,86 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, {
+  type SharedValue,
+  interpolate,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Car, ChevronRight, Search } from 'lucide-react-native';
 import { colors, radius } from '@/lib/theme';
 import { useVehicle } from '@/store/vehicle';
 
-/** Чорна шапка сайту: логотип + рядок пошуку (на телефоні пошук — другим рядком). */
-export function TopBar({ showSearch = true, showVehicle = true }: { showSearch?: boolean; showVehicle?: boolean }) {
+const SEARCH_HEIGHT = 42;
+const SEARCH_GAP = 10;
+/** Скільки пікселів треба прокрутити в один бік, щоб пошук сховався/з'явився. */
+const SCROLL_THRESHOLD = 6;
+
+/**
+ * Ховає рядок пошуку в шапці при прокрутці вниз і показує при прокрутці вгору.
+ * `onScroll` — для Animated.ScrollView / Animated.FlatList, `searchVisible` — передати в TopBar.
+ */
+export function useCollapsibleSearch() {
+  const searchVisible = useSharedValue(1);
+  const target = useSharedValue(1);
+  const lastY = useSharedValue(0);
+
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: (e) => {
+      const y = e.contentOffset.y;
+      const dy = y - lastY.value;
+      let next = target.value;
+      if (y <= 0) next = 1;
+      else if (dy > SCROLL_THRESHOLD) next = 0;
+      else if (dy < -SCROLL_THRESHOLD) next = 1;
+      else return;
+      lastY.value = y;
+      if (next !== target.value) {
+        target.value = next;
+        searchVisible.value = withTiming(next, { duration: 200 });
+      }
+    },
+  });
+
+  return { onScroll, searchVisible };
+}
+
+/** Чорна шапка сайту: логотип по центру + рядок пошуку (ховається при прокрутці, якщо передано searchVisible). */
+export function TopBar({
+  showSearch = true,
+  showVehicle = true,
+  searchVisible,
+}: {
+  showSearch?: boolean;
+  showVehicle?: boolean;
+  searchVisible?: SharedValue<number>;
+}) {
   const insets = useSafeAreaInsets();
   const vehicle = useVehicle((s) => s.selectedVehicle);
+
+  const searchStyle = useAnimatedStyle(() => {
+    const p = searchVisible ? searchVisible.value : 1;
+    return {
+      height: interpolate(p, [0, 1], [0, SEARCH_HEIGHT + SEARCH_GAP]),
+      opacity: p,
+    };
+  });
+
   return (
     <View style={[styles.bar, { paddingTop: insets.top + 8 }]}>
-      <Pressable onPress={() => router.navigate('/')} accessibilityLabel="PartsLine">
-        <Image source={require('@/assets/images/logo.png')} style={styles.logo} contentFit="contain" contentPosition="left" />
+      <Pressable style={styles.logoWrap} onPress={() => router.navigate('/')} accessibilityLabel="PartsLine">
+        <Image source={require('@/assets/images/logo.png')} style={styles.logo} contentFit="contain" />
       </Pressable>
       {showSearch ? (
-        <Pressable style={styles.search} onPress={() => router.push('/search')} accessibilityRole="search">
-          <Text style={styles.placeholder}>Recherche : nom, code, cross-code</Text>
-          <Search size={20} color={colors.gray500} />
-        </Pressable>
+        <Animated.View style={[styles.searchWrap, searchStyle]}>
+          <Pressable style={styles.search} onPress={() => router.push('/search')} accessibilityRole="search">
+            <Text style={styles.placeholder}>Recherche : nom, code, cross-code</Text>
+            <Search size={20} color={colors.gray500} />
+          </Pressable>
+        </Animated.View>
       ) : null}
       {showVehicle ? (
         <Pressable style={styles.vehicle} onPress={() => router.push('/vehicle')}>
@@ -35,15 +96,17 @@ export function TopBar({ showSearch = true, showVehicle = true }: { showSearch?:
 }
 
 const styles = StyleSheet.create({
-  bar: { backgroundColor: colors.black, paddingHorizontal: 16, paddingBottom: 12, gap: 10, borderBottomWidth: 1, borderBottomColor: colors.headerBorder },
+  bar: { backgroundColor: colors.black, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.headerBorder },
+  logoWrap: { alignSelf: 'center' },
   logo: { width: 190, height: 37 },
+  searchWrap: { overflow: 'hidden', justifyContent: 'flex-end' },
   search: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.white,
     borderRadius: radius.md,
     paddingHorizontal: 12,
-    height: 42,
+    height: SEARCH_HEIGHT,
   },
   placeholder: { flex: 1, color: colors.gray500, fontSize: 15 },
   vehicle: {
@@ -54,6 +117,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     paddingHorizontal: 12,
     height: 38,
+    marginTop: 10,
   },
   vehicleText: { flex: 1, color: colors.white, fontSize: 14, fontWeight: '500' },
 });

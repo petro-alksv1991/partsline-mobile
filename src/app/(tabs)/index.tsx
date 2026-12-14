@@ -1,4 +1,5 @@
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
@@ -7,7 +8,7 @@ import { imageSource } from '@/lib/config';
 import { HOME_CATEGORY_IMAGE_WIDTH, homeQuery } from '@/lib/home';
 import { colors, radius, shadow } from '@/lib/theme';
 import { useVehicle } from '@/store/vehicle';
-import { TopBar } from '@/components/TopBar';
+import { TopBar, useCollapsibleSearch } from '@/components/TopBar';
 import { BannerCarousel } from '@/components/BannerCarousel';
 import { CategoryShortcuts } from '@/components/CategoryShortcuts';
 import { VehicleSearchPanel } from '@/components/VehicleSearch';
@@ -30,11 +31,14 @@ export default function Home() {
   const vehicle = useVehicle((s) => s.selectedVehicle);
   const home = useQuery(homeQuery);
   const contact = home.data?.contact;
+  const { onScroll, searchVisible } = useCollapsibleSearch();
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.white }}>
-      <TopBar showVehicle={false} />
-      <ScrollView
+      <TopBar showVehicle={false} searchVisible={searchVisible} />
+      <Animated.ScrollView
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         refreshControl={<RefreshControl refreshing={home.isRefetching} onRefresh={() => void home.refetch()} tintColor={colors.orange} />}>
         <CategoryShortcuts />
         <BannerCarousel />
@@ -99,7 +103,7 @@ export default function Home() {
         <View style={styles.footerBar}>
           <Text style={{ color: colors.white, fontSize: 13 }}>© PARTSLINE</Text>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
   );
 }

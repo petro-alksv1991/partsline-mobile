@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
@@ -8,12 +9,13 @@ import { api } from '@/lib/api';
 import { imageSource } from '@/lib/config';
 import { colors } from '@/lib/theme';
 import type { CategoryNode } from '@/lib/types';
-import { TopBar } from '@/components/TopBar';
+import { TopBar, useCollapsibleSearch } from '@/components/TopBar';
 import { ErrorView, Loading } from '@/components/ui';
 
 /** Каталог: усі категорії з підкатегоріями (як бічне меню сайту). */
 export default function Catalog() {
   const [open, setOpen] = useState<string | null>(null);
+  const { onScroll, searchVisible } = useCollapsibleSearch();
   const q = useQuery({
     queryKey: ['categories'],
     queryFn: () => api<{ categories: CategoryNode[] }>('/categories').then((d) => d.categories),
@@ -21,14 +23,16 @@ export default function Catalog() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.white }}>
-      <TopBar />
+      <TopBar searchVisible={searchVisible} />
       {q.isLoading ? (
         <Loading />
       ) : q.error ? (
         <ErrorView message={(q.error as Error).message} onRetry={() => q.refetch()} />
       ) : (
-        <FlatList
+        <Animated.FlatList
           data={q.data}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
           keyExtractor={(c) => c.slug}
           refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} tintColor={colors.orange} />}
           ListHeaderComponent={<Text style={styles.h}>Catégories</Text>}
