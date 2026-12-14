@@ -1,9 +1,10 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { Calendar, Car, ChevronRight, ClipboardList, History, KeyRound, LogOut, MapPin, User as UserIcon, UserPlus } from 'lucide-react-native';
 import type { ComponentType } from 'react';
 import { api } from '@/lib/api';
+import { useAppointmentNotification } from '@/lib/appointment-notifications';
 import { unregisterPush } from '@/lib/push';
 import { colors, radius, shadow } from '@/lib/theme';
 import { useAuth } from '@/store/auth';
@@ -15,11 +16,7 @@ type Icon = ComponentType<{ size?: number; color?: string }>;
 export default function Account() {
   const { token, user, signOutLocal } = useAuth();
   const qc = useQueryClient();
-  const notif = useQuery({
-    queryKey: ['notifications'],
-    queryFn: () => api<{ hasUnseen: boolean }>('/account/notifications'),
-    enabled: !!token,
-  });
+  const hasUnseen = useAppointmentNotification();
 
   async function logout() {
     // Обидва запити захоплюють Bearer-токен синхронно, до signOutLocal().
@@ -65,7 +62,7 @@ export default function Account() {
 
       <Group>
         <Item icon={Car} label="Mon garage" href="/account/garage" />
-        <Item icon={Calendar} label="Prendre rendez-vous" href="/service" dot={notif.data?.hasUnseen} />
+        <Item icon={Calendar} label="Prendre rendez-vous" href="/service" dot={hasUnseen} />
         <Item icon={History} label="Mes rendez-vous" href="/account/appointments" />
         <Item icon={ClipboardList} label="Commandes" href="/account/orders" last />
       </Group>

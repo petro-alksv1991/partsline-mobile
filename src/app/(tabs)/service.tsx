@@ -6,6 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarCheck, CheckCircle2, Circle, CircleCheck, Clock, XCircle } from 'lucide-react-native';
 import { api, ApiError } from '@/lib/api';
+import { useMarkAppointmentNotificationsSeen } from '@/lib/appointment-notifications';
 import { imageSource } from '@/lib/config';
 import { colors, radius, shadow } from '@/lib/theme';
 import type { Appointment, AvailabilityDay, ServiceType } from '@/lib/types';
@@ -37,6 +38,7 @@ type Info = { appointmentName: string; phone: string; carNumber: string; descrip
 export default function Service() {
   const token = useAuth((s) => s.token);
   const qc = useQueryClient();
+  useMarkAppointmentNotificationsSeen();
   const services = useQuery({ queryKey: ['services'], queryFn: () => api<{ services: ServiceType[]; max: number }>('/appointments/services') });
   const avail = useQuery({ queryKey: ['availability'], queryFn: () => api<{ days: AvailabilityDay[] }>('/appointments/availability', { query: { days: 60 } }) });
   const mine = useQuery({

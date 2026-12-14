@@ -3,6 +3,7 @@ import { Stack, router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Calendar, Car } from 'lucide-react-native';
 import { api } from '@/lib/api';
+import { useMarkAppointmentNotificationsSeen } from '@/lib/appointment-notifications';
 import { colors, radius, shadow } from '@/lib/theme';
 import type { Appointment } from '@/lib/types';
 import { Button, Empty, ErrorView, Loading } from '@/components/ui';
@@ -30,6 +31,7 @@ export default function Appointments() {
 }
 
 function History() {
+  useMarkAppointmentNotificationsSeen();
   const q = useQuery({ queryKey: ['appointments', 'history'], queryFn: () => api<{ appointments: Appointment[] }>('/appointments/history') });
   if (q.isLoading) return <Loading />;
   if (q.error) return <ErrorView message={(q.error as Error).message} onRetry={q.refetch} />;
