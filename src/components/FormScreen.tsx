@@ -3,6 +3,8 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } fr
 import { colors, radius, shadow } from '@/lib/theme';
 import { RED } from '@/components/garage';
 import { Button } from '@/components/ui';
+import { useT } from '@/i18n';
+import { accountMessages } from '@/i18n/messages/account';
 
 type Icon = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
 
@@ -30,10 +32,11 @@ export function FormScreen({ icon: I, title, subtitle, children }: { icon?: Icon
 }
 
 /** Червона кнопка збереження, як акценти на екрані гаража. */
-export function SaveButton({ loading, onPress, title = 'Enregistrer' }: { loading?: boolean; onPress: () => void; title?: string }) {
+export function SaveButton({ loading, onPress, title }: { loading?: boolean; onPress: () => void; title?: string }) {
+  const t = useT(accountMessages);
   return (
     <Button
-      title={title}
+      title={title ?? t('save')}
       variant="brand"
       loading={loading}
       onPress={onPress}

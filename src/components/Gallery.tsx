@@ -5,9 +5,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X } from 'lucide-react-native';
 import { imageSource } from '@/lib/config';
 import { colors } from '@/lib/theme';
+import { useT } from '@/i18n';
+import { productMessages } from '@/i18n/messages/product';
 
 /** Галерея товару: гортання, точки, повноекранний перегляд. */
 export function Gallery({ images, title }: { images: { url: string }[]; title: string }) {
+  const t = useT(productMessages);
   const { width } = useWindowDimensions();
   const [index, setIndex] = useState(0);
   const [viewer, setViewer] = useState<number | null>(null);
@@ -16,7 +19,7 @@ export function Gallery({ images, title }: { images: { url: string }[]; title: s
   if (!images.length) {
     return (
       <View style={{ height: h, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.gray50 }}>
-        <Text style={{ color: colors.gray400 }}>Photo indisponible</Text>
+        <Text style={{ color: colors.gray400 }}>{t('photoUnavailable')}</Text>
       </View>
     );
   }
@@ -57,6 +60,7 @@ export function Gallery({ images, title }: { images: { url: string }[]; title: s
 /** Повноекранний перегляд фото з гортанням. */
 export function ImageViewer({ images, index, onClose }: { images: { url: string }[]; index: number | null; onClose: () => void }) {
   const { width } = useWindowDimensions();
+  const t = useT(productMessages);
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={index != null} animationType="fade" onRequestClose={onClose}>
@@ -70,7 +74,7 @@ export function ImageViewer({ images, index, onClose }: { images: { url: string 
           keyExtractor={(img, i) => `v-${img.url}-${i}`}
           renderItem={({ item }) => <Image source={imageSource(item.url, width)} style={{ width, height: '100%' }} contentFit="contain" />}
         />
-        <Pressable style={[styles.close, { top: insets.top + 12 }]} onPress={onClose} accessibilityLabel="Fermer">
+        <Pressable style={[styles.close, { top: insets.top + 12 }]} onPress={onClose} accessibilityLabel={t('close')}>
           <X size={26} color={colors.gray900} />
         </Pressable>
       </View>

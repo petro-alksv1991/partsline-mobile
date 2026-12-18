@@ -25,6 +25,8 @@ import { vehicleBrandLogoUrl } from '@/lib/product';
 import type { FluidSpec, VehicleDetails } from '@/lib/types';
 import { useVehicle } from '@/store/vehicle';
 import { CopyButton } from './product-bits';
+import { useT } from '@/i18n';
+import { garageMessages } from '@/i18n/messages/garage';
 
 type IconType = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
 
@@ -72,6 +74,7 @@ function InfoCell({ label, value, icon: Icon }: { label: string; value?: string 
 /** Картка обраного авто (як components/VehicleInfoCard.tsx). */
 export function VehicleInfoCard({ compact }: { compact?: boolean }) {
   const { selectedVehicle, clearVehicle } = useVehicle();
+  const t = useT(garageMessages);
   const [expanded, setExpanded] = useState(!compact);
   const k = selectedVehicle?.kTypeNumber;
   const details = useQuery({
@@ -110,12 +113,12 @@ export function VehicleInfoCard({ compact }: { compact?: boolean }) {
 
       <Pressable onPress={clearVehicle} style={styles.change}>
         <ArrowLeftRight size={16} color={colors.orange} />
-        <Text style={{ color: colors.orange, fontSize: 13, fontWeight: '500' }}>Changer de véhicule</Text>
+        <Text style={{ color: colors.orange, fontSize: 13, fontWeight: '500' }}>{t('changeVehicle')}</Text>
       </Pressable>
 
       {plate || vin ? (
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          {plate ? <IdBox label="Plaque" value={plate} icon={CarFront} /> : null}
+          {plate ? <IdBox label={t('plate')} value={plate} icon={CarFront} /> : null}
           {vin ? <IdBox label="VIN" value={vin} icon={Barcode} /> : null}
         </View>
       ) : null}
@@ -123,36 +126,36 @@ export function VehicleInfoCard({ compact }: { compact?: boolean }) {
       <View style={styles.techHeader}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
           <ClipboardList size={20} color={colors.orange} strokeWidth={1.75} />
-          <Text style={{ fontSize: 14, fontWeight: '600', color: colors.gray900 }}>Caractéristiques techniques</Text>
+          <Text style={{ fontSize: 14, fontWeight: '600', color: colors.gray900 }}>{t('techSpecs')}</Text>
         </View>
         <Pressable onPress={() => setExpanded((v) => !v)} style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }} hitSlop={8}>
-          <Text style={{ color: colors.orange, fontSize: 13, fontWeight: '500' }}>{expanded ? 'Masquer' : 'Afficher'}</Text>
+          <Text style={{ color: colors.orange, fontSize: 13, fontWeight: '500' }}>{expanded ? t('hide') : t('show')}</Text>
           {expanded ? <ChevronUp size={16} color={colors.orange} /> : <ChevronDown size={16} color={colors.orange} />}
         </Pressable>
       </View>
 
       {expanded && d ? (
         <View style={styles.grid}>
-          <InfoCell label="Marque" value={brand} icon={Settings2} />
-          <InfoCell label="Modèle" value={model} icon={CarFront} />
-          <InfoCell label="Motorisation" value={motorisation} icon={Cog} />
-          <InfoCell label="Années" value={years} icon={Calendar} />
-          <InfoCell label="Puissance" value={d.powerKw ? `${d.powerKw} kW / ${d.powerHp} ch` : null} icon={CircleGauge} />
-          <InfoCell label="Cylindres" value={d.cylinders || null} icon={Cylinder} />
-          <InfoCell label="Carburant" value={d.fuelType} icon={Fuel} />
-          <InfoCell label="Cylindrée" value={d.cylinderCapacityCcm ? `${d.cylinderCapacityCcm} cm³` : null} icon={Cylinder} />
-          <InfoCell label="Transmission" value={d.driveType} icon={Car} />
-          <InfoCell label="Soupapes" value={d.valves || null} icon={Settings2} />
-          <InfoCell label="Huile" value={huile} icon={Droplets} />
-          <InfoCell label="Viscosité" value={visco} icon={Droplet} />
-          <InfoCell label="Code moteur" value={d.engineCode} icon={Cog} />
-          <InfoCell label="Type TecDoc" value={kTypeNumber ? String(kTypeNumber) : null} icon={Barcode} />
-          <InfoCell label="Carrosserie" value={d.bodyStyle} icon={Car} />
-          <InfoCell label="Type moteur" value={d.engineType} icon={Fuel} />
+          <InfoCell label={t('brand')} value={brand} icon={Settings2} />
+          <InfoCell label={t('model')} value={model} icon={CarFront} />
+          <InfoCell label={t('engine')} value={motorisation} icon={Cog} />
+          <InfoCell label={t('years')} value={years} icon={Calendar} />
+          <InfoCell label={t('power')} value={d.powerKw ? t('powerValue', { kw: d.powerKw, hp: d.powerHp }) : null} icon={CircleGauge} />
+          <InfoCell label={t('cylinders')} value={d.cylinders || null} icon={Cylinder} />
+          <InfoCell label={t('fuel')} value={d.fuelType} icon={Fuel} />
+          <InfoCell label={t('displacement')} value={d.cylinderCapacityCcm ? `${d.cylinderCapacityCcm} cm³` : null} icon={Cylinder} />
+          <InfoCell label={t('drive')} value={d.driveType} icon={Car} />
+          <InfoCell label={t('valves')} value={d.valves || null} icon={Settings2} />
+          <InfoCell label={t('oil')} value={huile} icon={Droplets} />
+          <InfoCell label={t('viscosity')} value={visco} icon={Droplet} />
+          <InfoCell label={t('engineCode')} value={d.engineCode} icon={Cog} />
+          <InfoCell label={t('tecdocType')} value={kTypeNumber ? String(kTypeNumber) : null} icon={Barcode} />
+          <InfoCell label={t('body')} value={d.bodyStyle} icon={Car} />
+          <InfoCell label={t('engineType')} value={d.engineType} icon={Fuel} />
         </View>
       ) : null}
-      {expanded && details.isLoading ? <Text style={styles.meta}>Chargement des caractéristiques…</Text> : null}
-      {expanded && !d && !details.isLoading ? <Text style={styles.meta}>Détails techniques indisponibles.</Text> : null}
+      {expanded && details.isLoading ? <Text style={styles.meta}>{t('loadingSpecs')}</Text> : null}
+      {expanded && !d && !details.isLoading ? <Text style={styles.meta}>{t('specsUnavailable')}</Text> : null}
     </View>
   );
 }

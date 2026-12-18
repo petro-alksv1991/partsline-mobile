@@ -3,6 +3,8 @@ import { FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'r
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Check, ChevronDown, Search, X } from 'lucide-react-native';
 import { colors, radius } from '@/lib/theme';
+import { useT } from '@/i18n';
+import { accountMessages } from '@/i18n/messages/account';
 
 export type PickerOption = { value: number | string; label: string; sublabel?: string; group?: string };
 
@@ -24,6 +26,7 @@ export function PickerField({
   loading?: boolean;
   title?: string;
 }) {
+  const t = useT(accountMessages);
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
   const insets = useSafeAreaInsets();
@@ -44,7 +47,7 @@ export function PickerField({
         }}
         style={[styles.field, (disabled || loading) && { opacity: 0.4 }]}>
         <Text numberOfLines={1} style={[styles.fieldText, !selected && { color: colors.gray500 }]}>
-          {loading ? 'Chargement…' : selected ? selected.label : placeholder}
+          {loading ? t('loading') : selected ? selected.label : placeholder}
         </Text>
         <ChevronDown size={18} color={colors.gray500} />
       </Pressable>
@@ -52,7 +55,7 @@ export function PickerField({
         <View style={[styles.sheet, { paddingTop: insets.top > 20 ? 12 : 16 }]}>
           <View style={styles.header}>
             <Text style={styles.headerTitle}>{title ?? placeholder}</Text>
-            <Pressable hitSlop={10} onPress={() => setOpen(false)} accessibilityLabel="Fermer">
+            <Pressable hitSlop={10} onPress={() => setOpen(false)} accessibilityLabel={t('close')}>
               <X size={24} color={colors.gray900} />
             </Pressable>
           </View>
@@ -61,7 +64,7 @@ export function PickerField({
             <TextInput
               value={q}
               onChangeText={setQ}
-              placeholder="Rechercher"
+              placeholder={t('search')}
               placeholderTextColor={colors.gray400}
               style={{ flex: 1, fontSize: 16, paddingVertical: 8, color: colors.gray900 }}
               autoCorrect={false}
@@ -94,7 +97,7 @@ export function PickerField({
                 </View>
               );
             }}
-            ListEmptyComponent={<Text style={[styles.sub, { padding: 20, textAlign: 'center' }]}>Aucun résultat</Text>}
+            ListEmptyComponent={<Text style={[styles.sub, { padding: 20, textAlign: 'center' }]}>{t('noResults')}</Text>}
           />
         </View>
       </Modal>

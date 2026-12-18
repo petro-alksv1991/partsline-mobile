@@ -14,8 +14,10 @@ import { cartTotal, useCart } from '@/store/cart';
 import { Stepper } from '@/components/Stepper';
 import { Totals } from '@/components/Totals';
 import { Button, Input, Notice } from '@/components/ui';
+import { useT } from '@/i18n';
+import { shopMessages } from '@/i18n/messages/shop';
 
-const STEPS = ['Contenu du panier', 'Mode de livraison', 'Informations client', 'Paiement'];
+const STEPS = ['stepCart', 'stepDelivery', 'stepCustomer', 'stepPayment'] as const;
 type Delivery = 'HOME' | 'PICKUP';
 type Customer = { firstName: string; lastName: string; phone: string; email: string; country: string; city: string; street: string; house: string; zip: string };
 const EMPTY: Customer = { firstName: '', lastName: '', phone: '', email: '', country: '', city: '', street: '', house: '', zip: '' };
@@ -24,6 +26,7 @@ type CreatedOrder = { id: number; accessToken: string; totals: { subtotal: numbe
 /** Кроки 2–4 оформлення замовлення (як app/cart/page.tsx). */
 export default function Checkout() {
   const qc = useQueryClient();
+  const t = useT(shopMessages);
   const { items, clear } = useCart();
   const token = useAuth((s) => s.token);
   const config = useConfig();
@@ -61,7 +64,7 @@ export default function Checkout() {
 
   async function submitOrder() {
     setError(null);
-    if (!c.firstName.trim() || !c.lastName.trim()) return setError('Saisissez un nom');
+    if (!c.firstName.trim() || !c.lastName.trim()) return setError(t('enterName'));
     setBusy(true);
     try {
       const created = await api<CreatedOrder>('/orders', {
@@ -81,7 +84,7 @@ export default function Checkout() {
       setStep(4);
       qc.invalidateQueries({ queryKey: ['orders'] });
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Impossible de créer la commande');
+      setError(e instanceof ApiError ? e.message : t('orderCreateFailed'));
     } finally {
       setBusy(false);
     }
@@ -101,10 +104,10 @@ export default function Checkout() {
         setPaid(true);
         clear();
       } else if (res.status === 'failed') {
-        setError(res.message || 'Paiement non effectué');
+        setError(res.message || t('paymentFailed'));
       }
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Paiement non effectué');
+      setError(e instanceof ApiError ? e.message : t('paymentFailed'));
     } finally {
       setBusy(false);
     }
@@ -114,10 +117,10 @@ export default function Checkout() {
     return (
       <View style={styles.done}>
         <CircleCheck size={64} color={colors.green700} />
-        <Text style={{ fontSize: 22, fontWeight: '700' }}>Paiement réussi.</Text>
-        <Text style={{ color: colors.gray600 }}>Numéro de commande : #{order.id}</Text>
-        <Button title="Mes commandes" variant="black" onPress={() => router.replace(token ? '/account/orders' : '/')} style={{ alignSelf: 'stretch' }} />
-        <Button title="Accueil" variant="outline" onPress={() => router.replace('/')} style={{ alignSelf: 'stretch' }} />
+        <Text style={{ fontSize: 22, fontWeight: '700' }}>{t('paymentSuccess')}</Text>
+        <Text style={{ color: colors.gray600 }}>{t('orderNumber', { id: order.id })}</Text>
+        <Button title={t('myOrders')} variant="black" onPress={() => router.replace(token ? '/account/orders' : '/')} style={{ alignSelf: 'stretch' }} />
+        <Button title={t('home')} variant="outline" onPress={() => router.replace('/')} style={{ alignSelf: 'stretch' }} />
       </View>
     );
   }
@@ -125,73 +128,73 @@ export default function Checkout() {
   if (!items.length && !order) {
     return (
       <View style={styles.done}>
-        <Text style={{ fontSize: 16, color: colors.gray600 }}>Le panier est vide.</Text>
-        <Button title="Accueil" variant="black" onPress={() => router.replace('/')} />
+        <Text style={{ fontSize: 16, color: colors.gray600 }}>{t('cartEmpty')}</Text>
+        <Button title={t('home')} variant="black" onPress={() => router.replace('/')} />
       </View>
     );
   }
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.appBg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
-      <Stepper steps={STEPS} current={step} />
+      <Stepper steps={STEPS.map((k) => t(k))} current={step} />
       <ScrollView contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
         {step === 2 ? (
           <>
-            <Text style={styles.h}>Mode de livraison</Text>
+            <Text style={styles.h}>{t('stepDelivery')}</Text>
             <Radio
               checked={delivery === 'PICKUP'}
               onPress={() => setDelivery('PICKUP')}
-              title={`Retrait à l'entrepôt Gonesse (livraison ${formatPrice(0)})`}
+              title={t('pickupOption', { price: formatPrice(0) })}
             />
             {delivery === 'PICKUP' ? (
               <View style={styles.pickup}>
                 <MapPin size={18} color={colors.orange} />
                 <View>
-                  <Text style={{ fontWeight: '600' }}>Adresse de l&apos;entrepôt</Text>
+                  <Text style={{ fontWeight: '600' }}>{t('warehouseAddress')}</Text>
                   <Text style={{ color: colors.gray600 }}>17 bis Rue Gay Lussac, 95500 Gonesse</Text>
                 </View>
               </View>
             ) : null}
-            <Radio checked={delivery === 'HOME'} onPress={() => setDelivery('HOME')} title={`Livraison à domicile (livraison ${formatPrice(deliveryPrice)})`} />
-            <Totals net={net} delivery={delivery === 'PICKUP' ? 0 : deliveryPrice} deliveryLabel={delivery === 'PICKUP' ? 'Retrait à Gonesse' : undefined} />
+            <Radio checked={delivery === 'HOME'} onPress={() => setDelivery('HOME')} title={t('homeDeliveryOption', { price: formatPrice(deliveryPrice) })} />
+            <Totals net={net} delivery={delivery === 'PICKUP' ? 0 : deliveryPrice} deliveryLabel={delivery === 'PICKUP' ? t('pickupGonesse') : undefined} />
             <View style={styles.actions}>
-              <Button title="Retour" variant="outline" style={{ flex: 1 }} onPress={() => router.back()} />
-              <Button title="Continuer" style={{ flex: 1 }} onPress={() => setStep(3)} />
+              <Button title={t('back')} variant="outline" style={{ flex: 1 }} onPress={() => router.back()} />
+              <Button title={t('continue')} style={{ flex: 1 }} onPress={() => setStep(3)} />
             </View>
           </>
         ) : null}
 
         {step === 3 ? (
           <>
-            <Text style={styles.h}>Informations client</Text>
+            <Text style={styles.h}>{t('stepCustomer')}</Text>
             {!token ? (
               <Pressable onPress={() => router.push('/auth/login')}>
-                <Text style={{ color: colors.blue600 }}>Vous avez déjà un compte ? Se connecter</Text>
+                <Text style={{ color: colors.blue600 }}>{t('haveAccount')}</Text>
               </Pressable>
             ) : null}
-            <Input label="Prénom*" value={c.firstName} onChangeText={set('firstName')} autoComplete="given-name" textContentType="givenName" />
-            <Input label="Nom*" value={c.lastName} onChangeText={set('lastName')} autoComplete="family-name" textContentType="familyName" />
-            <Input label="Contact (tél.)*" value={c.phone} onChangeText={set('phone')} keyboardType="phone-pad" placeholder="+33612345678" autoComplete="tel" textContentType="telephoneNumber" />
-            <Input label="E-mail" value={c.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
+            <Input label={t('firstName')} value={c.firstName} onChangeText={set('firstName')} autoComplete="given-name" textContentType="givenName" />
+            <Input label={t('lastName')} value={c.lastName} onChangeText={set('lastName')} autoComplete="family-name" textContentType="familyName" />
+            <Input label={t('phone')} value={c.phone} onChangeText={set('phone')} keyboardType="phone-pad" placeholder="+33612345678" autoComplete="tel" textContentType="telephoneNumber" />
+            <Input label={t('email')} value={c.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
             {delivery === 'HOME' ? (
               <>
-                <Input label="Pays" value={c.country} onChangeText={set('country')} placeholder="France" autoComplete="country" />
-                <Input label="Ville" value={c.city} onChangeText={set('city')} autoComplete="postal-address-locality" />
-                <Input label="Rue" value={c.street} onChangeText={set('street')} autoComplete="street-address" />
+                <Input label={t('country')} value={c.country} onChangeText={set('country')} placeholder={t('countryPlaceholder')} autoComplete="country" />
+                <Input label={t('city')} value={c.city} onChangeText={set('city')} autoComplete="postal-address-locality" />
+                <Input label={t('street')} value={c.street} onChangeText={set('street')} autoComplete="street-address" />
                 <View style={{ flexDirection: 'row', gap: 12 }}>
                   <View style={{ flex: 1 }}>
-                    <Input label="Numéro de maison" value={c.house} onChangeText={set('house')} keyboardType="number-pad" />
+                    <Input label={t('houseNumber')} value={c.house} onChangeText={set('house')} keyboardType="number-pad" />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Input label="Code postal" value={c.zip} onChangeText={set('zip')} keyboardType="number-pad" autoComplete="postal-code" />
+                    <Input label={t('zip')} value={c.zip} onChangeText={set('zip')} keyboardType="number-pad" autoComplete="postal-code" />
                   </View>
                 </View>
               </>
             ) : null}
             {error ? <Notice text={error} /> : null}
             <View style={styles.actions}>
-              <Button title="Retour" variant="outline" style={{ flex: 1 }} onPress={() => setStep(2)} />
-              <Button title="Valider la commande" style={{ flex: 1.5 }} loading={busy} onPress={submitOrder} />
+              <Button title={t('back')} variant="outline" style={{ flex: 1 }} onPress={() => setStep(2)} />
+              <Button title={t('confirmOrder')} style={{ flex: 1.5 }} loading={busy} onPress={submitOrder} />
             </View>
           </>
         ) : null}
@@ -201,14 +204,14 @@ export default function Checkout() {
             <View style={styles.created}>
               <CircleCheck size={28} color={colors.green700} />
               <View>
-                <Text style={{ fontSize: 18, fontWeight: '700' }}>Commande créée</Text>
-                <Text style={{ color: colors.gray600 }}>Numéro de commande : #{order.id}</Text>
+                <Text style={{ fontSize: 18, fontWeight: '700' }}>{t('orderCreated')}</Text>
+                <Text style={{ color: colors.gray600 }}>{t('orderNumber', { id: order.id })}</Text>
               </View>
             </View>
-            <Totals net={order.totals.subtotal} delivery={order.totals.delivery} deliveryLabel={delivery === 'PICKUP' ? 'Retrait à Gonesse' : undefined} />
+            <Totals net={order.totals.subtotal} delivery={order.totals.delivery} deliveryLabel={delivery === 'PICKUP' ? t('pickupGonesse') : undefined} />
             {error ? <Notice text={error} /> : null}
-            <Button title={`Payer ${formatPrice(order.totals.total)}`} icon={<CreditCard size={18} color={colors.white} />} loading={busy} onPress={pay} size="lg" />
-            <Text style={{ fontSize: 12, color: colors.gray500, textAlign: 'center' }}>Paiement sécurisé par Stripe</Text>
+            <Button title={t('pay', { amount: formatPrice(order.totals.total) })} icon={<CreditCard size={18} color={colors.white} />} loading={busy} onPress={pay} size="lg" />
+            <Text style={{ fontSize: 12, color: colors.gray500, textAlign: 'center' }}>{t('securedByStripe')}</Text>
           </>
         ) : null}
       </ScrollView>

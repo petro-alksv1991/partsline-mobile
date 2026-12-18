@@ -9,15 +9,18 @@ import { useUnreadMessages } from '@/lib/messages';
 import { colors } from '@/lib/theme';
 import { useAuth } from '@/store/auth';
 import { cartCount, useCart } from '@/store/cart';
+import { useT } from '@/i18n';
+import { commonMessages } from '@/i18n/messages/common';
 
 type TabName = 'index' | 'catalog' | 'garage' | 'cart' | 'account';
+type TabTitle = 'tabHome' | 'tabCatalog' | 'tabGarage' | 'tabCart' | 'tabAccount';
 
-const TABS: { name: TabName; title: string; href: Href; Icon: LucideIcon }[] = [
-  { name: 'index', title: 'Accueil', href: '/', Icon: House },
-  { name: 'catalog', title: 'Catalogue', href: '/catalog', Icon: LayoutGrid },
-  { name: 'garage', title: 'Mon garage', href: '/garage', Icon: Car },
-  { name: 'cart', title: 'Panier', href: '/cart', Icon: ShoppingCart },
-  { name: 'account', title: 'Mon compte', href: '/account', Icon: User },
+const TABS: { name: TabName; title: TabTitle; href: Href; Icon: LucideIcon }[] = [
+  { name: 'index', title: 'tabHome', href: '/', Icon: House },
+  { name: 'catalog', title: 'tabCatalog', href: '/catalog', Icon: LayoutGrid },
+  { name: 'garage', title: 'tabGarage', href: '/garage', Icon: Car },
+  { name: 'cart', title: 'tabCart', href: '/cart', Icon: ShoppingCart },
+  { name: 'account', title: 'tabAccount', href: '/account', Icon: User },
 ];
 
 // Екрани поза вкладками, які логічно належать певній вкладці.
@@ -107,6 +110,8 @@ function TabItem({
   badge: string | null;
   onPress: () => void;
 }) {
+  const t = useT(commonMessages);
+  const title = t(tab.title);
   const progress = useSharedValue(focused ? 1 : 0);
   const press = useSharedValue(1);
 
@@ -128,7 +133,7 @@ function TabItem({
     <Pressable
       accessibilityRole="tab"
       accessibilityState={{ selected: focused }}
-      accessibilityLabel={badge ? `${tab.title}, ${badge}` : tab.title}
+      accessibilityLabel={badge ? `${title}, ${badge}` : title}
       onPressIn={() => {
         press.set(withSpring(0.88, SPRING));
       }}
@@ -156,7 +161,7 @@ function TabItem({
         adjustsFontSizeToFit
         minimumFontScale={0.8}
         style={[styles.label, { color: focused ? colors.gray900 : colors.gray500 }, focused && styles.labelActive]}>
-        {tab.title}
+        {title}
       </Text>
     </Pressable>
   );

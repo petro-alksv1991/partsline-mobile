@@ -14,11 +14,11 @@ import { AccordionItem } from '@/components/Accordion';
 import { AddToCartButton, QtyStepper } from '@/components/AddToCart';
 import { CopyButton, ProductStock, SideIcon } from '@/components/product-bits';
 import { Button, ErrorView, Loading } from '@/components/ui';
-
-const COMPATIBILITY_INFO =
-  "La compatibilité d'une pièce avec votre véhicule ne peut être confirmée qu'à l'aide de sa référence OE (numéro d'origine constructeur). Les caractéristiques indiquées sur la fiche produit sont fournies à titre informatif et ne garantissent pas une compatibilité exacte. Avant toute commande, nous vous invitons à comparer la référence OE proposée avec celle de votre pièce d'origine.";
+import { useT } from '@/i18n';
+import { productMessages } from '@/i18n/messages/product';
 
 export default function ProductScreen() {
+  const t = useT(productMessages);
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const [qty, setQty] = useState(1);
   const q = useQuery({
@@ -31,7 +31,7 @@ export default function ProductScreen() {
     return (
       <>
         <Stack.Screen options={{ title: '' }} />
-        <ErrorView message={(q.error as Error)?.message ?? 'Produit introuvable'} onRetry={() => q.refetch()} />
+        <ErrorView message={(q.error as Error)?.message ?? t('productNotFound')} onRetry={() => q.refetch()} />
       </>
     );
   }
@@ -70,7 +70,7 @@ export default function ProductScreen() {
             {p.reference ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Text style={{ color: colors.muted, fontSize: 14 }}>
-                  Réf. : <Text style={{ color: colors.gray900 }}>{p.reference}</Text>
+                  {t('refLabel')} <Text style={{ color: colors.gray900 }}>{p.reference}</Text>
                 </Text>
                 <CopyButton value={p.reference} />
               </View>
@@ -82,7 +82,7 @@ export default function ProductScreen() {
 
           <View>
             <Text style={{ fontSize: 30, fontWeight: '600', color: colors.gray900 }}>{formatPrice(p.price)}</Text>
-            <Text style={{ fontSize: 14, color: colors.muted, marginTop: 2 }}>TVA incluse</Text>
+            <Text style={{ fontSize: 14, color: colors.muted, marginTop: 2 }}>{t('vatIncluded')}</Text>
           </View>
 
           <View style={{ flexDirection: 'row', gap: 12 }}>
@@ -90,7 +90,7 @@ export default function ProductScreen() {
             <AddToCartButton product={cartProduct} qty={qty} style={{ flex: 1 }} />
           </View>
 
-          <AccordionItem title="Caractéristiques" icon={FileText} defaultOpen>
+          <AccordionItem title={t('specs')} icon={FileText} defaultOpen>
             {p.specs.length > 0 ? (
               <View style={{ padding: 16, gap: 12 }}>
                 {p.specs.map((row, i) => (
@@ -110,9 +110,9 @@ export default function ProductScreen() {
           <View style={styles.info}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Info size={16} color={colors.gray900} />
-              <Text style={{ fontWeight: '500', fontSize: 14 }}>Information sur la compatibilité</Text>
+              <Text style={{ fontWeight: '500', fontSize: 14 }}>{t('compatibilityInfoTitle')}</Text>
             </View>
-            <Text style={{ fontSize: 12, color: colors.muted, lineHeight: 18, marginTop: 6 }}>{COMPATIBILITY_INFO}</Text>
+            <Text style={{ fontSize: 12, color: colors.muted, lineHeight: 18, marginTop: 6 }}>{t('compatibilityInfo')}</Text>
           </View>
 
           <CompatibleVehicles sku={p.sku} code={p.code} brand={p.brand} />
@@ -121,7 +121,7 @@ export default function ProductScreen() {
             icon={ScrollText}
             title={
               <Text style={{ fontSize: 15, fontWeight: '500' }}>
-                Références OE {p.oeReferences.length ? <Text style={{ color: colors.muted, fontWeight: '400' }}>({p.oeReferences.length})</Text> : null}
+                {t('oeReferences')} {p.oeReferences.length ? <Text style={{ color: colors.muted, fontWeight: '400' }}>({p.oeReferences.length})</Text> : null}
               </Text>
             }>
             <OeTable items={p.oeReferences} />
@@ -132,7 +132,7 @@ export default function ProductScreen() {
               icon={RefreshCw}
               title={
                 <Text style={{ fontSize: 15, fontWeight: '500' }}>
-                  Références équivalentes <Text style={{ color: colors.muted, fontWeight: '400' }}>({similar.length})</Text>
+                  {t('equivalentReferences')} <Text style={{ color: colors.muted, fontWeight: '400' }}>({similar.length})</Text>
                 </Text>
               }>
               {similar.map((s, i) => (
@@ -147,7 +147,7 @@ export default function ProductScreen() {
                     <Text numberOfLines={2} style={{ fontSize: 14, fontWeight: '500' }}>
                       {s.title}
                     </Text>
-                    {s.sku ? <Text style={{ fontSize: 12, color: colors.muted }}>Réf. {s.sku}</Text> : null}
+                    {s.sku ? <Text style={{ fontSize: 12, color: colors.muted }}>{t('refShort', { sku: s.sku })}</Text> : null}
                   </View>
                   <Text style={{ fontWeight: '600', fontSize: 14 }}>{formatPrice(s.price)}</Text>
                 </Pressable>
@@ -160,7 +160,7 @@ export default function ProductScreen() {
       <View style={[styles.bottom, { paddingBottom: 12 }]}>
         <View>
           <Text style={{ fontSize: 18, fontWeight: '600' }}>{formatPrice(p.price)}</Text>
-          <Text style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>TVA incluse</Text>
+          <Text style={{ fontSize: 12, color: colors.muted, marginTop: 2 }}>{t('vatIncluded')}</Text>
         </View>
         <AddToCartButton product={cartProduct} qty={qty} style={{ flex: 1 }} icon={<ShoppingCart size={18} color={colors.white} />} />
       </View>
@@ -169,6 +169,7 @@ export default function ProductScreen() {
 }
 
 function OeTable({ items }: { items: { name: string; code: string }[] }) {
+  const t = useT(productMessages);
   const [expanded, setExpanded] = useState(false);
   if (!items.length) return <Text style={{ padding: 16, color: colors.muted }}>—</Text>;
   const visible = expanded ? items : items.slice(0, 9);
@@ -177,8 +178,8 @@ function OeTable({ items }: { items: { name: string; code: string }[] }) {
     <View style={{ padding: 16, gap: 12 }}>
       <View style={{ borderWidth: 1, borderColor: colors.gray200, borderRadius: radius.md, overflow: 'hidden' }}>
         <View style={[styles.oeRow, { paddingVertical: 8 }]}>
-          <Text style={[styles.oeHead, { width: '45%' }]}>MARQUE</Text>
-          <Text style={styles.oeHead}>RÉFÉRENCE</Text>
+          <Text style={[styles.oeHead, { width: '45%' }]}>{t('oeBrand')}</Text>
+          <Text style={styles.oeHead}>{t('oeReference')}</Text>
         </View>
         {visible.map((it, i) => (
           <View key={`${it.name}-${it.code}-${i}`} style={[styles.oeRow, i % 2 === 0 && { backgroundColor: colors.gray50 }]}>
@@ -194,7 +195,7 @@ function OeTable({ items }: { items: { name: string; code: string }[] }) {
         <Button
           variant="outlineOrange"
           uppercase
-          title={`Afficher ${remaining === 1 ? "l'autre" : `les ${remaining} autres`}`}
+          title={t.plural('showOther', remaining)}
           onPress={() => setExpanded(true)}
           style={{ borderRadius: 999 }}
         />
@@ -204,6 +205,7 @@ function OeTable({ items }: { items: { name: string; code: string }[] }) {
 }
 
 function CompatibleVehicles({ sku, code, brand }: { sku: string | null; code: string | null; brand: string | null }) {
+  const t = useT(productMessages);
   const [active, setActive] = useState(false);
   const canLoad = !!brand && !!(sku || code);
   const q = useQuery({
@@ -213,15 +215,15 @@ function CompatibleVehicles({ sku, code, brand }: { sku: string | null; code: st
     queryFn: () => api<{ brands: string[] }>('/product/vehicles', { query: { sku, code, brand } }).then((d) => d.brands),
   });
   return (
-    <AccordionItem title="Véhicules compatibles" icon={Car} onToggle={setActive}>
+    <AccordionItem title={t('compatibleVehicles')} icon={Car} onToggle={setActive}>
       {!canLoad ? (
-        <Text style={styles.note}>Aucun véhicule compatible trouvé pour cette référence.</Text>
+        <Text style={styles.note}>{t('noCompatibleVehicles')}</Text>
       ) : q.isLoading ? (
-        <Text style={styles.note}>Chargement…</Text>
+        <Text style={styles.note}>{t('loading')}</Text>
       ) : q.error ? (
-        <Text style={styles.note}>Impossible de charger les véhicules compatibles.</Text>
+        <Text style={styles.note}>{t('loadVehiclesError')}</Text>
       ) : !q.data?.length ? (
-        <Text style={styles.note}>Aucun véhicule compatible trouvé pour cette référence.</Text>
+        <Text style={styles.note}>{t('noCompatibleVehicles')}</Text>
       ) : (
         q.data.map((name, i) => (
           <Text key={name} style={[styles.vehicle, i > 0 && { borderTopWidth: 1, borderTopColor: colors.gray200 }]}>

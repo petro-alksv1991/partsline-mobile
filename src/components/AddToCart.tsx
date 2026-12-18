@@ -5,6 +5,8 @@ import { Minus, Plus, ShoppingCart } from 'lucide-react-native';
 import { useCart, type CartItem } from '@/store/cart';
 import { toast } from '@/store/toast';
 import { colors, radius } from '@/lib/theme';
+import { translate, useT } from '@/i18n';
+import { shopMessages } from '@/i18n/messages/shop';
 import { Button } from './ui';
 
 export type CartProduct = Omit<CartItem, 'qty'>;
@@ -14,16 +16,17 @@ export function useAddToCart() {
   return (product: CartProduct, qty = 1) => {
     addItem(product, qty);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    toast(`«${product.title}» ajouté au panier (${qty} pcs)`);
+    toast(translate(shopMessages, 'addedToCart', { title: product.title, qty }));
   };
 }
 
 /** Кругла помаранчева кнопка з кошиком (список товарів на мобільному сайті). */
 export function AddToCartIcon({ product }: { product: CartProduct }) {
   const add = useAddToCart();
+  const t = useT(shopMessages);
   return (
     <Pressable
-      accessibilityLabel="Ajouter au panier"
+      accessibilityLabel={t('addToCart')}
       onPress={() => add(product)}
       hitSlop={6}
       style={({ pressed }) => [styles.iconBtn, pressed && { opacity: 0.8 }]}>
@@ -32,11 +35,12 @@ export function AddToCartIcon({ product }: { product: CartProduct }) {
   );
 }
 
-export function AddToCartButton({ product, qty = 1, style, label = 'Ajouter au panier', icon }: { product: CartProduct; qty?: number; style?: any; label?: string; icon?: ReactNode }) {
+export function AddToCartButton({ product, qty = 1, style, label, icon }: { product: CartProduct; qty?: number; style?: any; label?: string; icon?: ReactNode }) {
   const add = useAddToCart();
+  const t = useT(shopMessages);
   return (
     <Button
-      title={label}
+      title={label ?? t('addToCart')}
       uppercase
       icon={icon ?? <ShoppingCart size={18} color={colors.white} />}
       onPress={() => add(product, qty)}
@@ -46,13 +50,14 @@ export function AddToCartButton({ product, qty = 1, style, label = 'Ajouter au p
 }
 
 export function QtyStepper({ value, onChange, min = 1 }: { value: number; onChange: (v: number) => void; min?: number }) {
+  const t = useT(shopMessages);
   return (
     <View style={styles.stepper}>
-      <Pressable accessibilityLabel="Réduire la quantité" style={styles.stepBtn} onPress={() => onChange(Math.max(min, value - 1))}>
+      <Pressable accessibilityLabel={t('decreaseQty')} style={styles.stepBtn} onPress={() => onChange(Math.max(min, value - 1))}>
         <Minus size={16} color={colors.gray800} />
       </Pressable>
       <Text style={styles.stepValue}>{value}</Text>
-      <Pressable accessibilityLabel="Augmenter la quantité" style={styles.stepBtn} onPress={() => onChange(value + 1)}>
+      <Pressable accessibilityLabel={t('increaseQty')} style={styles.stepBtn} onPress={() => onChange(value + 1)}>
         <Plus size={16} color={colors.gray800} />
       </Pressable>
     </View>

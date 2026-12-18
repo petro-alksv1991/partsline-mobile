@@ -10,10 +10,13 @@ import { useConfig } from '@/lib/useConfig';
 import { cartTotal, useCart } from '@/store/cart';
 import { Totals, TrustBox } from '@/components/Totals';
 import { Button } from '@/components/ui';
+import { useT } from '@/i18n';
+import { shopMessages } from '@/i18n/messages/shop';
 
 /** Крок 1 «Contenu du panier» (components/cart/CartStep1.tsx). */
 export default function CartScreen() {
   const insets = useSafeAreaInsets();
+  const t = useT(shopMessages);
   const { items, increment, decrement, remove, clear } = useCart();
   const config = useConfig();
   const net = cartTotal(items);
@@ -22,24 +25,24 @@ export default function CartScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.appBg }}>
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
-        <Text style={styles.h1}>Panier</Text>
+        <Text style={styles.h1}>{t('cartTitle')}</Text>
         {items.length ? (
           <Pressable
             onPress={() =>
-              Alert.alert('Vider le panier', 'Supprimer tous les articles ?', [
-                { text: 'Annuler', style: 'cancel' },
-                { text: 'Vider', style: 'destructive', onPress: clear },
+              Alert.alert(t('clearCart'), t('clearCartConfirm'), [
+                { text: t('cancel'), style: 'cancel' },
+                { text: t('clear'), style: 'destructive', onPress: clear },
               ])
             }>
-            <Text style={{ color: colors.red600, fontWeight: '500' }}>Vider le panier</Text>
+            <Text style={{ color: colors.red600, fontWeight: '500' }}>{t('clearCart')}</Text>
           </Pressable>
         ) : null}
       </View>
       {items.length === 0 ? (
         <View style={styles.empty}>
           <ShoppingCart size={56} color={colors.brandRed} />
-          <Text style={{ fontSize: 16, color: colors.gray600 }}>Le panier est vide.</Text>
-          <Button title="Accueil" variant="black" onPress={() => router.navigate('/')} style={{ alignSelf: 'stretch', marginHorizontal: 40 }} />
+          <Text style={{ fontSize: 16, color: colors.gray600 }}>{t('cartEmpty')}</Text>
+          <Button title={t('home')} variant="black" onPress={() => router.navigate('/')} style={{ alignSelf: 'stretch', marginHorizontal: 40 }} />
         </View>
       ) : (
         <>
@@ -62,21 +65,21 @@ export default function CartScreen() {
                       onPress={() => item.slug && router.push({ pathname: '/product/[slug]', params: { slug: item.slug } })}>
                       {item.title}
                     </Text>
-                    <Pressable hitSlop={10} onPress={() => remove(item.id)} accessibilityLabel="Supprimer l'article">
+                    <Pressable hitSlop={10} onPress={() => remove(item.id)} accessibilityLabel={t('removeItem')}>
                       <X size={20} color={colors.gray400} />
                     </Pressable>
                   </View>
-                  <Text style={{ fontSize: 13, color: colors.gray500 }}>{formatPrice(item.price)} / pièce</Text>
+                  <Text style={{ fontSize: 13, color: colors.gray500 }}>{t('perPiece', { price: formatPrice(item.price) })}</Text>
                   {item.qty > item.productQuantity ? (
-                    <Text style={{ fontSize: 13, color: colors.red600 }}>Livraison sous 5 à 10 jours.</Text>
+                    <Text style={{ fontSize: 13, color: colors.red600 }}>{t('delayedDelivery')}</Text>
                   ) : null}
                   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 }}>
                     <View style={styles.stepper}>
-                      <Pressable style={styles.stepBtn} onPress={() => decrement(item.id)} accessibilityLabel="Diminuer la quantité">
+                      <Pressable style={styles.stepBtn} onPress={() => decrement(item.id)} accessibilityLabel={t('decreaseQty')}>
                         <Minus size={16} color={colors.gray800} />
                       </Pressable>
                       <Text style={{ minWidth: 26, textAlign: 'center', fontWeight: '600' }}>{item.qty}</Text>
-                      <Pressable style={styles.stepBtn} onPress={() => increment(item.id)} accessibilityLabel="Augmenter la quantité">
+                      <Pressable style={styles.stepBtn} onPress={() => increment(item.id)} accessibilityLabel={t('increaseQty')}>
                         <Plus size={16} color={colors.gray800} />
                       </Pressable>
                     </View>
@@ -94,10 +97,10 @@ export default function CartScreen() {
           />
           <View style={styles.bottom}>
             <View>
-              <Text style={{ fontSize: 12, color: colors.gray500 }}>Total</Text>
+              <Text style={{ fontSize: 12, color: colors.gray500 }}>{t('total')}</Text>
               <Text style={{ fontSize: 18, fontWeight: '700' }}>{formatPrice(net + delivery)}</Text>
             </View>
-            <Button title="Commander" style={{ flex: 1 }} onPress={() => router.push('/checkout')} />
+            <Button title={t('order')} style={{ flex: 1 }} onPress={() => router.push('/checkout')} />
           </View>
         </>
       )}

@@ -14,6 +14,8 @@ import { CategoryShortcuts } from '@/components/CategoryShortcuts';
 import { VehicleSearchPanel } from '@/components/VehicleSearch';
 import { VehicleInfoCard } from '@/components/VehicleInfoCard';
 import { ErrorView, Loading } from '@/components/ui';
+import { useT } from '@/i18n';
+import { shopMessages } from '@/i18n/messages/shop';
 
 const BRANDS = [
   { name: 'FEBI BILSTEIN', src: require('@/assets/brands/logo_615.webp') },
@@ -30,6 +32,7 @@ export default function Home() {
   const vehicle = useVehicle((s) => s.selectedVehicle);
   const home = useQuery(homeQuery);
   const { onScroll, searchVisible } = useCollapsibleSearch();
+  const t = useT(shopMessages);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.appBg }}>
@@ -42,14 +45,14 @@ export default function Home() {
         <BannerCarousel />
 
         <View style={styles.section}>
-          <Text style={styles.h1}>Trouvez vos pièces</Text>
-          <Text style={styles.sub}>EUR • Recherche par immatriculation, VIN ou véhicule</Text>
+          <Text style={styles.h1}>{t('homeFindParts')}</Text>
+          <Text style={styles.sub}>{t('homeFindPartsSub')}</Text>
           <View style={{ marginTop: 20 }}>{vehicle ? <VehicleInfoCard /> : <VehicleSearchPanel />}</View>
         </View>
 
         <View style={[styles.section, { paddingTop: 0 }]}>
-          <Text style={styles.h1}>Toutes nos pièces auto, pièces détachées</Text>
-          <Text style={{ color: colors.orange600, fontWeight: '600', marginTop: 4 }}>Pièces détachées automobile par famille de produit</Text>
+          <Text style={styles.h1}>{t('homeAllParts')}</Text>
+          <Text style={{ color: colors.orange600, fontWeight: '600', marginTop: 4 }}>{t('homeAllPartsSub')}</Text>
           <View style={{ marginTop: 20, gap: 16 }}>
             {home.isLoading ? <Loading /> : null}
             {home.error ? <ErrorView message={(home.error as Error).message} onRetry={() => home.refetch()} /> : null}
@@ -81,7 +84,7 @@ export default function Home() {
         </View>
 
         <View style={[styles.section, { paddingTop: 0 }]}>
-          <Text style={[styles.h1, { fontSize: 20 }]}>Pièces détachées de grandes marques</Text>
+          <Text style={[styles.h1, { fontSize: 20 }]}>{t('homeBrands')}</Text>
           <View style={styles.brands}>
             {BRANDS.map((b) => (
               <View key={b.name} style={styles.brand}>

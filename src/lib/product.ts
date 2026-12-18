@@ -1,14 +1,16 @@
+import type { ProductMessageKey } from '@/i18n/messages/product';
 import type { Manufacturer } from './types';
 
-export const PRODUCT_SIDE_LABELS_FR: Record<string, string> = {
-  FRONT_LEFT: 'Avant gauche',
-  FRONT_RIGHT: 'Avant droit',
-  REAR_LEFT: 'Arrière gauche',
-  REAR_RIGHT: 'Arrière droit',
-  REAR: 'Arrière',
-  FRONT: 'Avant',
-  LEFT: 'Gauche',
-  RIGHT: 'Droit',
+/** Підписи сторони встановлення: enum з API → ключ перекладу (productMessages). */
+export const PRODUCT_SIDE_LABEL_KEYS: Record<string, ProductMessageKey> = {
+  FRONT_LEFT: 'sideFrontLeft',
+  FRONT_RIGHT: 'sideFrontRight',
+  REAR_LEFT: 'sideRearLeft',
+  REAR_RIGHT: 'sideRearRight',
+  REAR: 'sideRear',
+  FRONT: 'sideFront',
+  LEFT: 'sideLeft',
+  RIGHT: 'sideRight',
 };
 
 export const PRODUCT_SIDE_IMAGES: Record<string, number> = {

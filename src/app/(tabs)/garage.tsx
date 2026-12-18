@@ -20,6 +20,9 @@ import { colors, radius, shadow } from '@/lib/theme';
 import type { Maintenance } from '@/lib/types';
 import { Empty, ErrorView, Loading } from '@/components/ui';
 import { RequireAuth } from '@/components/RequireAuth';
+import { useT } from '@/i18n';
+import { commonMessages } from '@/i18n/messages/common';
+import { garageMessages } from '@/i18n/messages/garage';
 import { CarPhoto, Meta, RED, fmtDate, fmtKm, groupByCar, type CarGroup } from '@/components/garage';
 
 type Icon = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
@@ -43,9 +46,11 @@ function GarageContent() {
   const q = useQuery({ queryKey: ['garage'], queryFn: () => api<{ maintenances: Maintenance[] }>('/account/garage') });
   const groups = useMemo(() => groupByCar(q.data?.maintenances ?? []), [q.data]);
   const unread = useUnreadMessages();
+  const t = useT(garageMessages);
+  const tc = useT(commonMessages);
 
   if (q.isLoading) return <Loading />;
-  if (q.error) return <ErrorView message={(q.error as Error).message || 'Erreur serveur'} onRetry={q.refetch} />;
+  if (q.error) return <ErrorView message={(q.error as Error).message || tc('serverError')} onRetry={q.refetch} />;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.appBg }}>
@@ -57,10 +62,10 @@ function GarageContent() {
 
         <View style={{ gap: 12 }}>
           <View style={{ marginTop: 4 }}>
-            <Text style={styles.sectionTitle}>Mes véhicules</Text>
+            <Text style={styles.sectionTitle}>{t('myVehicles')}</Text>
             <View style={styles.underline} />
           </View>
-          {groups.length === 0 ? <Empty text="Aucun entretien enregistré pour le moment." /> : null}
+          {groups.length === 0 ? <Empty text={t('noMaintenances')} /> : null}
           {groups.map((g) => (
             <VehicleCard
               key={g.key}
@@ -71,9 +76,9 @@ function GarageContent() {
         </View>
 
         <View style={styles.tiles}>
-          <Tile icon={CalendarPlus} label={'Prendre\nrendez-vous'} href="/service" />
-          <Tile icon={CalendarDays} label={'Historique\ndes rendez-vous'} href="/account/appointments" />
-          <Tile icon={MessageCircleMore} label="Messages" href="/messages" badge={unread} />
+          <Tile icon={CalendarPlus} label={t('tileBook')} href="/service" />
+          <Tile icon={CalendarDays} label={t('tileAppointments')} href="/account/appointments" />
+          <Tile icon={MessageCircleMore} label={t('tileMessages')} href="/messages" badge={unread} />
         </View>
       </ScrollView>
     </View>
@@ -81,6 +86,7 @@ function GarageContent() {
 }
 
 function Hero() {
+  const t = useT(garageMessages);
   return (
     <View style={styles.hero}>
       <Image source={heroCar} style={styles.heroCar} contentFit="cover" contentPosition="left" accessibilityIgnoresInvertColors />
@@ -99,24 +105,27 @@ function Hero() {
           <CarFront size={34} color={RED} strokeWidth={2.2} />
           <View>
             <Text style={styles.heroTitle}>
-              Mon <Text style={{ color: RED }}>garage</Text>
+              {t('heroBefore')}
+              <Text style={{ color: RED }}>{t('heroAccent')}</Text>
+              {t('heroAfter')}
             </Text>
             <View style={[styles.underline, { width: 34, marginTop: 2 }]} />
           </View>
         </View>
-        <Text style={styles.heroText}>Gérez vos véhicules, entretiens et historiques de travaux</Text>
+        <Text style={styles.heroText}>{t('heroText')}</Text>
       </View>
     </View>
   );
 }
 
 function ContactCard() {
+  const t = useT(garageMessages);
   return (
     <View style={styles.contact}>
       <View style={styles.phoneCircle}>
         <Phone size={20} color={colors.white} />
       </View>
-      <Text style={{ flex: 1, fontSize: 12, lineHeight: 17, color: colors.gray800 }}>Pour prendre rendez-vous, et demandes de devis :</Text>
+      <Text style={{ flex: 1, fontSize: 12, lineHeight: 17, color: colors.gray800 }}>{t('contactText')}</Text>
       <View style={styles.vDivider} />
       <View style={{ gap: 6 }}>
         {PHONES.map((p) => (
@@ -131,13 +140,14 @@ function ContactCard() {
 }
 
 function VehicleCard({ g, onPress }: { g: CarGroup; onPress: () => void }) {
+  const t = useT(garageMessages);
   const last = g.maintenances[0];
   return (
     <Pressable style={({ pressed }) => [styles.car, pressed && { opacity: 0.9 }]} onPress={onPress}>
       <View style={styles.corner} />
       <CarPhoto uri={g.carImage} label={g.carBrand ?? g.carNumber} />
       <View style={{ flex: 1, gap: 5 }}>
-        <Text style={styles.carBrand} numberOfLines={1}>{(g.carBrand || 'Mon véhicule').toUpperCase()}</Text>
+        <Text style={styles.carBrand} numberOfLines={1}>{(g.carBrand || t('myVehicle')).toUpperCase()}</Text>
         <Text style={styles.plate}>{g.carNumber.toUpperCase()}</Text>
         {last ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -147,7 +157,7 @@ function VehicleCard({ g, onPress }: { g: CarGroup; onPress: () => void }) {
           </View>
         ) : null}
         <Text style={{ fontSize: 12, color: RED, fontWeight: '600' }}>
-          {g.maintenances.length} {g.maintenances.length > 1 ? 'entretiens' : 'entretien'}
+          {t.plural('maintenances', g.maintenances.length)}
         </Text>
       </View>
       <View style={styles.chev}><ChevronRight size={20} color={RED} /></View>

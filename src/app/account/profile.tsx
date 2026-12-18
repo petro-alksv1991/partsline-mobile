@@ -9,13 +9,17 @@ import { UserRound } from 'lucide-react-native';
 import { ErrorView, Input, Loading, Notice } from '@/components/ui';
 import { FormScreen, SaveButton } from '@/components/FormScreen';
 import { RequireAuth } from '@/components/RequireAuth';
+import { translate, useT } from '@/i18n';
+import { accountMessages } from '@/i18n/messages/account';
+import { commonMessages } from '@/i18n/messages/common';
 
 type Me = { user: User; address: Address | null };
 
 export default function Profile() {
+  const t = useT(accountMessages);
   return (
     <>
-      <Stack.Screen options={{ title: 'Mon profil' }} />
+      <Stack.Screen options={{ title: t('myProfile') }} />
       <RequireAuth>
         <ProfileForm />
       </RequireAuth>
@@ -24,6 +28,7 @@ export default function Profile() {
 }
 
 function ProfileForm() {
+  const t = useT(accountMessages);
   const qc = useQueryClient();
   const setUser = useAuth((s) => s.setUser);
   const q = useQuery({ queryKey: ['me'], queryFn: () => api<Me>('/account/me') });
@@ -52,8 +57,8 @@ function ProfileForm() {
   async function save() {
     setError(null);
     const digits = f.phone.replace(/\D/g, '');
-    if (!/^\S+@\S+\.\S+$/.test(f.email.trim())) return setError('Adresse e-mail invalide');
-    if (digits && digits.length !== 9) return setError('Format de numéro de téléphone invalide (ex: +33xxxxxxxxx)');
+    if (!/^\S+@\S+\.\S+$/.test(f.email.trim())) return setError(t('emailInvalid'));
+    if (digits && digits.length !== 9) return setError(t('phoneInvalid'));
     setBusy(true);
     try {
       const res = await api<{ user: User; message: string }>('/account/me', {
@@ -62,22 +67,22 @@ function ProfileForm() {
       });
       setUser(res.user);
       qc.invalidateQueries({ queryKey: ['me'] });
-      toast(res.message || 'Données enregistrées avec succès.');
+      toast(res.message || translate(accountMessages, 'profileSaved'));
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Erreur serveur');
+      setError(e instanceof Error ? e.message : translate(commonMessages, 'serverError'));
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <FormScreen icon={UserRound} title="Mes informations">
-      <Input label="Adresse de messagerie *" placeholder="exemple@domaine.fr" value={f.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" />
-      <Input label="Téléphone" prefix="+33" placeholder="xxxxxxxxx" value={f.phone} onChangeText={(v) => set('phone')(v.replace(/[^\d\s]/g, ''))} keyboardType="phone-pad" maxLength={12} />
-      <Input label="Prénom du titulaire" value={f.firstName} onChangeText={set('firstName')} />
-      <Input label="Nom de famille" value={f.lastName} onChangeText={set('lastName')} />
-      <Input label="Nom de la compagnie" placeholder="AUTO CLUB FR" value={f.companyName} onChangeText={set('companyName')} />
-      <Input label="N° TVA intracommunautaire" placeholder="FR75928902188" value={f.vatNumber} onChangeText={set('vatNumber')} autoCapitalize="characters" />
+    <FormScreen icon={UserRound} title={t('myInfo')}>
+      <Input label={t('emailFieldLabel')} placeholder="exemple@domaine.fr" value={f.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" />
+      <Input label={t('phoneLabel')} prefix="+33" placeholder="xxxxxxxxx" value={f.phone} onChangeText={(v) => set('phone')(v.replace(/[^\d\s]/g, ''))} keyboardType="phone-pad" maxLength={12} />
+      <Input label={t('firstName')} value={f.firstName} onChangeText={set('firstName')} />
+      <Input label={t('lastName')} value={f.lastName} onChangeText={set('lastName')} />
+      <Input label={t('companyName')} placeholder="AUTO CLUB FR" value={f.companyName} onChangeText={set('companyName')} />
+      <Input label={t('vatNumber')} placeholder="FR75928902188" value={f.vatNumber} onChangeText={set('vatNumber')} autoCapitalize="characters" />
       {error ? <Notice text={error} /> : null}
       <SaveButton loading={busy} onPress={save} />
     </FormScreen>

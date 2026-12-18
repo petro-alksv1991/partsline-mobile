@@ -25,20 +25,27 @@ import { unregisterPush } from '@/lib/push';
 import { colors, radius } from '@/lib/theme';
 import { useAuth } from '@/store/auth';
 import { Button } from '@/components/ui';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { useT } from '@/i18n';
+import { accountMessages } from '@/i18n/messages/account';
 
 type Icon = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
 
 const hero = require('@/assets/images/account-hero.jpg');
 
-const ABOUT: { icon: Icon; label: string; href: Href }[] = [
-  { icon: Users, label: 'Qui sommes-nous ?', href: '/info/about' },
-  { icon: Truck, label: 'Informations livraison', href: '/info/livraison' },
-  { icon: ShieldCheck, label: 'Retours et garanties', href: '/info/retours' },
-  { icon: Mail, label: 'Contact', href: '/contact' },
-  { icon: Briefcase, label: 'Carrière', href: '/info/careers' },
+type Key = keyof typeof accountMessages.fr;
+
+// Ключі перекладу замість тексту — підписи беруться через t() під час рендеру.
+const ABOUT: { icon: Icon; label: Key; href: Href }[] = [
+  { icon: Users, label: 'aboutUs', href: '/info/about' },
+  { icon: Truck, label: 'deliveryInfo', href: '/info/livraison' },
+  { icon: ShieldCheck, label: 'returns', href: '/info/retours' },
+  { icon: Mail, label: 'contact', href: '/contact' },
+  { icon: Briefcase, label: 'careers', href: '/info/careers' },
 ];
 
 export default function Account() {
+  const t = useT(accountMessages);
   const { token, user, signOutLocal } = useAuth();
   const qc = useQueryClient();
   const insets = useSafeAreaInsets();
@@ -63,13 +70,13 @@ export default function Account() {
             <View style={styles.avatar}>
               <UserIcon size={30} color={colors.white} />
             </View>
-            <Text style={styles.guestTitle}>Compte</Text>
+            <Text style={styles.guestTitle}>{t('guestTitle')}</Text>
             <Text style={styles.guestText}>
-              Connectez-vous pour suivre vos commandes, vos rendez-vous et l&apos;historique d&apos;entretien de votre véhicule.
+              {t('guestText')}
             </Text>
-            <Button title="Se connecter" variant="brand" onPress={() => router.push('/auth/login')} style={{ alignSelf: 'stretch' }} />
+            <Button title={t('signIn')} variant="brand" onPress={() => router.push('/auth/login')} style={{ alignSelf: 'stretch' }} />
             <Button
-              title="S'inscrire"
+              title={t('signUp')}
               variant="outline"
               icon={<UserPlus size={18} color={colors.brandRed} />}
               onPress={() => router.push('/auth/register')}
@@ -80,7 +87,7 @@ export default function Account() {
 
           <View style={styles.card}>
             {ABOUT.map((a, i) => (
-              <Item key={a.label} icon={a.icon} label={a.label} href={a.href} last={i === ABOUT.length - 1} />
+              <Item key={a.label} icon={a.icon} label={t(a.label)} href={a.href} last={i === ABOUT.length - 1} />
             ))}
           </View>
         </View>
@@ -94,6 +101,9 @@ export default function Account() {
     <ScrollView style={styles.screen} contentContainerStyle={{ paddingBottom: 24 }}>
       <View style={{ paddingTop: insets.top, backgroundColor: colors.white }}>
         <Image source={hero} style={styles.hero} contentFit="cover" />
+        <View style={[styles.lang, { top: insets.top + 8 }]}>
+          <LanguageSwitcher />
+        </View>
       </View>
 
       <View style={styles.body}>
@@ -109,23 +119,23 @@ export default function Account() {
           <ChevronRight size={22} color={colors.gray900} />
         </Pressable>
 
-        <Section icon={UserIcon} title="Mon compte">
-          <Item icon={ClipboardList} label="Commandes" href="/account/orders" />
-          <Item icon={UserIcon} label="Mes informations" href="/account/profile" />
-          <Item icon={MapPin} label="Adresse" href="/account/address" />
-          <Item icon={KeyRound} label="Mot de passe" href="/account/password" />
-          <Item icon={ShoppingCart} label="Panier" href="/cart" last />
+        <Section icon={UserIcon} title={t('sectionAccount')}>
+          <Item icon={ClipboardList} label={t('orders')} href="/account/orders" />
+          <Item icon={UserIcon} label={t('myInfo')} href="/account/profile" />
+          <Item icon={MapPin} label={t('addressTitle')} href="/account/address" />
+          <Item icon={KeyRound} label={t('passwordTitle')} href="/account/password" />
+          <Item icon={ShoppingCart} label={t('cart')} href="/cart" last />
         </Section>
 
-        <Section icon={Info} title="À propos">
+        <Section icon={Info} title={t('sectionAbout')}>
           {ABOUT.map((a, i) => (
-            <Item key={a.label} icon={a.icon} label={a.label} href={a.href} last={i === ABOUT.length - 1} />
+            <Item key={a.label} icon={a.icon} label={t(a.label)} href={a.href} last={i === ABOUT.length - 1} />
           ))}
         </Section>
 
         <Pressable onPress={logout} style={({ pressed }) => [styles.card, styles.logout, pressed && styles.pressed]}>
           <LogOut size={20} color={colors.red600} />
-          <Text style={{ color: colors.red600, fontWeight: '600', fontSize: 16 }}>Se déconnecter</Text>
+          <Text style={{ color: colors.red600, fontWeight: '600', fontSize: 16 }}>{t('logout')}</Text>
         </Pressable>
       </View>
     </ScrollView>
@@ -169,6 +179,7 @@ const cardShadow = {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.appBg },
   hero: { width: '100%', aspectRatio: 726 / 215 },
+  lang: { position: 'absolute', right: 12 },
   body: { paddingHorizontal: 16, gap: 18, marginTop: -14 },
   card: { backgroundColor: colors.white, borderRadius: 18, overflow: 'hidden', ...cardShadow },
   pressed: { opacity: 0.75 },

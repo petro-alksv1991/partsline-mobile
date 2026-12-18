@@ -3,6 +3,8 @@ import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { Image } from 'expo-image';
 import * as SplashScreen from 'expo-splash-screen';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { useT } from '@/i18n';
+import { garageMessages } from '@/i18n/messages/garage';
 
 // Картинка 900×2000 (оригінал 900×1600 + по 200 px чорного переходу зверху й знизу, щоб вкривати
 // високі екрани без обрізання логотипа). Доріжка смуги в ній — x 179..733, y 1041..1065.
@@ -25,6 +27,7 @@ const hideNativeSplash = () => {
  * коли `ready`, смуга доходить до кінця, екран згасає і викликає `onFinish`.
  */
 export function StartupScreen({ progress, ready, onFinish }: { progress: number; ready: boolean; onFinish: () => void }) {
+  const t = useT(garageMessages);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const fill = useSharedValue(0);
   const opacity = useSharedValue(1);
@@ -65,7 +68,7 @@ export function StartupScreen({ progress, ready, onFinish }: { progress: number;
       style={[StyleSheet.absoluteFill, styles.root, containerStyle]}
       onLayout={(e: LayoutChangeEvent) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
       accessibilityRole="progressbar"
-      accessibilityLabel="Chargement"
+      accessibilityLabel={t('loading')}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}>
       <Image
         source={require('@/assets/images/loading-screen.jpg')}

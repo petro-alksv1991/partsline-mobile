@@ -2,19 +2,22 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { colors } from '@/lib/theme';
+import { useT } from '@/i18n';
+import { shopMessages } from '@/i18n/messages/shop';
 
-const SHORTCUTS = [
-  { label: 'Moteur', slug: 'moteur', icon: require('@/assets/images/category-shortcuts/moteur.png') },
-  { label: 'Freinage', slug: 'freinage', icon: require('@/assets/images/category-shortcuts/freinage.png') },
-  { label: 'Suspension', slug: 'suspension', icon: require('@/assets/images/category-shortcuts/suspension.png') },
-  { label: 'Embrayage', slug: 'embrayage-bote-de-vitesse', icon: require('@/assets/images/category-shortcuts/embrayage.png') },
-  { label: 'Filtres', slug: 'filtration', icon: require('@/assets/images/category-shortcuts/filtres.png') },
-  { label: 'Huiles', slug: 'lubrifiants', icon: require('@/assets/images/category-shortcuts/huiles.png') },
-  { label: 'Électricité', slug: 'electricit', icon: require('@/assets/images/category-shortcuts/electricite.png') },
+const SHORTCUTS: { label: 'shortcutEngine' | 'shortcutBrakes' | 'shortcutSuspension' | 'shortcutClutch' | 'shortcutFilters' | 'shortcutOils' | 'shortcutElectrical'; slug: string; icon: number }[] = [
+  { label: 'shortcutEngine', slug: 'moteur', icon: require('@/assets/images/category-shortcuts/moteur.png') },
+  { label: 'shortcutBrakes', slug: 'freinage', icon: require('@/assets/images/category-shortcuts/freinage.png') },
+  { label: 'shortcutSuspension', slug: 'suspension', icon: require('@/assets/images/category-shortcuts/suspension.png') },
+  { label: 'shortcutClutch', slug: 'embrayage-bote-de-vitesse', icon: require('@/assets/images/category-shortcuts/embrayage.png') },
+  { label: 'shortcutFilters', slug: 'filtration', icon: require('@/assets/images/category-shortcuts/filtres.png') },
+  { label: 'shortcutOils', slug: 'lubrifiants', icon: require('@/assets/images/category-shortcuts/huiles.png') },
+  { label: 'shortcutElectrical', slug: 'electricit', icon: require('@/assets/images/category-shortcuts/electricite.png') },
 ];
 
 /** Сім чорних плиток-категорій над банером (як components/home/category-shortcuts.tsx). */
 export function CategoryShortcuts() {
+  const t = useT(shopMessages);
   return (
     <View style={styles.row}>
       {SHORTCUTS.map((s) => (
@@ -26,7 +29,7 @@ export function CategoryShortcuts() {
             <Image source={s.icon} style={StyleSheet.absoluteFill} contentFit="contain" />
           </View>
           <Text numberOfLines={1} adjustsFontSizeToFit style={styles.label}>
-            {s.label}
+            {t(s.label)}
           </Text>
         </Pressable>
       ))}

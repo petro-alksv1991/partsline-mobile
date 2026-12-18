@@ -11,11 +11,14 @@ import { colors } from '@/lib/theme';
 import type { CategoryNode } from '@/lib/types';
 import { TopBar, useCollapsibleSearch } from '@/components/TopBar';
 import { ErrorView, Loading } from '@/components/ui';
+import { useT } from '@/i18n';
+import { shopMessages } from '@/i18n/messages/shop';
 
 /** Каталог: усі категорії з підкатегоріями (як бічне меню сайту). */
 export default function Catalog() {
   const [open, setOpen] = useState<string | null>(null);
   const { onScroll, searchVisible } = useCollapsibleSearch();
+  const t = useT(shopMessages);
   const q = useQuery({
     queryKey: ['categories'],
     queryFn: () => api<{ categories: CategoryNode[] }>('/categories').then((d) => d.categories),
@@ -35,7 +38,7 @@ export default function Catalog() {
           scrollEventThrottle={16}
           keyExtractor={(c) => c.slug}
           refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} tintColor={colors.orange} />}
-          ListHeaderComponent={<Text style={styles.h}>Catégories</Text>}
+          ListHeaderComponent={<Text style={styles.h}>{t('catalogTitle')}</Text>}
           ItemSeparatorComponent={() => <View style={styles.sep} />}
           renderItem={({ item: c }) => {
             const expanded = open === c.slug;
@@ -55,7 +58,7 @@ export default function Catalog() {
                     <Text style={styles.name}>{c.name}</Text>
                   </Pressable>
                   {c.children.length > 0 ? (
-                    <Pressable hitSlop={10} style={styles.toggle} onPress={() => setOpen(expanded ? null : c.slug)} accessibilityLabel="Sous-catégories">
+                    <Pressable hitSlop={10} style={styles.toggle} onPress={() => setOpen(expanded ? null : c.slug)} accessibilityLabel={t('subcategories')}>
                       {expanded ? <ChevronDown size={22} color={colors.gray500} /> : <ChevronRight size={22} color={colors.gray500} />}
                     </Pressable>
                   ) : null}

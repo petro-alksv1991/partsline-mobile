@@ -1,5 +1,7 @@
 import { initPaymentSheet, initStripe, presentPaymentSheet } from '@stripe/stripe-react-native';
 import { api } from './api';
+import { translate } from '@/i18n';
+import { shopMessages } from '@/i18n/messages/shop';
 
 export type PaymentResult = { status: 'succeeded' | 'canceled' | 'failed'; message?: string };
 
@@ -11,7 +13,7 @@ export async function payOrder(orderId: number, orderToken: string, customer?: {
     method: 'POST',
     body: { token: orderToken },
   });
-  if (!intent.publishableKey) return { status: 'failed', message: 'Paiement indisponible' };
+  if (!intent.publishableKey) return { status: 'failed', message: translate(shopMessages, 'paymentUnavailable') };
   if (initializedKey !== intent.publishableKey) {
     await initStripe({ publishableKey: intent.publishableKey, urlScheme: 'partsline', merchantIdentifier: 'merchant.net.partsline' });
     initializedKey = intent.publishableKey;
@@ -27,7 +29,7 @@ export async function payOrder(orderId: number, orderToken: string, customer?: {
   if (init.error) return { status: 'failed', message: init.error.message };
   const res = await presentPaymentSheet();
   if (res.error) {
-    return res.error.code === 'Canceled' ? { status: 'canceled' } : { status: 'failed', message: res.error.message || 'Paiement non effectué' };
+    return res.error.code === 'Canceled' ? { status: 'canceled' } : { status: 'failed', message: res.error.message || translate(shopMessages, 'paymentFailed') };
   }
   return { status: 'succeeded' };
 }

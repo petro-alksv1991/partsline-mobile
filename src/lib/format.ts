@@ -1,3 +1,6 @@
+import { useLang } from '@/i18n';
+import { DATE_NAMES } from '@/i18n/messages/common';
+
 /** 1234.5 → "1 234,50 €" (як toLocaleString('fr-FR') на сайті). */
 export function formatPrice(value: number | null | undefined): string {
   if (value == null || Number.isNaN(value)) return '—';
@@ -12,9 +15,8 @@ export function stockQty(quantity: number): string {
   return quantity > 10 ? '10+' : String(quantity);
 }
 
-const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
-const DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
-const DAYS_SHORT = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+// Назви днів/місяців — за поточною мовою інтерфейсу (компонент, що їх показує, має викликати useT, щоб перерендеритись).
+const names = () => DATE_NAMES[useLang.getState().lang];
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -34,15 +36,16 @@ export function formatTime(iso: string | Date): string {
 }
 
 export function formatLongDate(d: Date): string {
-  return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  const n = names();
+  return `${n.days[d.getDay()]} ${d.getDate()} ${n.months[d.getMonth()]} ${d.getFullYear()}`;
 }
 
 export function dayShort(d: Date) {
-  return DAYS_SHORT[d.getDay()];
+  return names().daysShort[d.getDay()];
 }
 
 export function monthShort(d: Date) {
-  return MONTHS[d.getMonth()];
+  return names().months[d.getMonth()];
 }
 
 /** YYYY-MM-DD у локальному часі. */

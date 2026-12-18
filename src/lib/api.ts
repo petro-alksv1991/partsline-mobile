@@ -1,6 +1,8 @@
 import { API_URL } from './config';
 import { useAuth } from '@/store/auth';
 import { getDeviceId } from '@/store/device';
+import { translate } from '@/i18n';
+import { commonMessages } from '@/i18n/messages/common';
 
 export class ApiError extends Error {
   status: number;
@@ -49,7 +51,7 @@ export async function api<T = any>(path: string, options: Options = {}): Promise
     });
   } catch (e) {
     if ((e as Error)?.name === 'AbortError') throw e;
-    throw new ApiError('Erreur de connexion au serveur', 0);
+    throw new ApiError(translate(commonMessages, 'connectionError'), 0);
   }
 
   let data: any = null;
@@ -65,7 +67,7 @@ export async function api<T = any>(path: string, options: Options = {}): Promise
   }
 
   if (!response.ok || (data && data.ok === false)) {
-    const message = data?.error || data?.message || 'Erreur serveur';
+    const message = data?.error || data?.message || translate(commonMessages, 'serverError');
     throw new ApiError(message, response.status, data);
   }
   return data as T;

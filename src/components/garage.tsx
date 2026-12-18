@@ -6,6 +6,8 @@ import { imageSource } from '@/lib/config';
 import { colors, radius, shadow } from '@/lib/theme';
 import type { Maintenance } from '@/lib/types';
 import { ImageViewer } from '@/components/Gallery';
+import { useT } from '@/i18n';
+import { garageMessages } from '@/i18n/messages/garage';
 
 export const RED = '#e30613';
 
@@ -98,6 +100,7 @@ function visitGroups(m: Maintenance): WorkGroup[] {
  * Розгорнута — блок на кожну головну категорію: зображення (якщо є) і підкатегорії з галочками.
  */
 export function MaintenanceCard({ m }: { m: Maintenance }) {
+  const t = useT(garageMessages);
   const [open, setOpen] = useState(false);
   const [viewer, setViewer] = useState<{ images: { url: string }[]; index: number } | null>(null);
   const groups = visitGroups(m);
@@ -168,13 +171,13 @@ export function MaintenanceCard({ m }: { m: Maintenance }) {
               {e.inter.map((l, i) => <Text key={`i${i}`} style={styles.note}>{l}</Text>)}
               {e.parts.length || e.images.length ? (
                 <View style={styles.materials}>
-                  <Text style={styles.label}>Matériaux utilisés</Text>
+                  <Text style={styles.label}>{t('materialsUsed')}</Text>
                   {e.parts.map((l, i) => <Text key={i} style={styles.material}>{l}</Text>)}
                   {e.images.length ? (
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
                       {e.images.map((img, i) => (
                         <Pressable key={i} onPress={() => setViewer({ images: e.images, index: i })}>
-                          <Image source={imageSource(img.url, 72)} style={styles.photo} contentFit="cover" accessibilityLabel="Photo du matériel" />
+                          <Image source={imageSource(img.url, 72)} style={styles.photo} contentFit="cover" accessibilityLabel={t('materialPhoto')} />
                         </Pressable>
                       ))}
                     </ScrollView>

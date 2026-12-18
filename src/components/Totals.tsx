@@ -2,16 +2,19 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Package, RotateCcw, ShieldCheck, Truck } from 'lucide-react-native';
 import { formatPrice } from '@/lib/format';
 import { colors, radius } from '@/lib/theme';
+import { useT } from '@/i18n';
+import { shopMessages } from '@/i18n/messages/shop';
 
 /** Підсумок кошика (як components/cart/Totals.tsx). */
-export function Totals({ net, delivery, deliveryLabel = 'Frais de port (livraison en France)' }: { net: number; delivery: number; deliveryLabel?: string }) {
+export function Totals({ net, delivery, deliveryLabel }: { net: number; delivery: number; deliveryLabel?: string }) {
+  const t = useT(shopMessages);
   return (
     <View style={styles.box}>
-      <Row label="Sous-total" value={formatPrice(net)} />
-      <Text style={styles.vat}>TVA de 20% incluse</Text>
-      <Row label={deliveryLabel} value={formatPrice(delivery)} />
+      <Row label={t('subtotal')} value={formatPrice(net)} />
+      <Text style={styles.vat}>{t('vatIncluded')}</Text>
+      <Row label={deliveryLabel ?? t('shippingFrance')} value={formatPrice(delivery)} />
       <View style={styles.sep} />
-      <Row label="Total" value={formatPrice(+net.toFixed(2) + delivery)} bold />
+      <Row label={t('total')} value={formatPrice(+net.toFixed(2) + delivery)} bold />
     </View>
   );
 }
@@ -27,16 +30,17 @@ function Row({ label, value, bold }: { label: string; value: string; bold?: bool
 
 /** «Achats fiables» (components/cart/TrustBox.tsx). */
 export function TrustBox() {
+  const t = useT(shopMessages);
   const items = [
-    { icon: Truck, title: 'Livraison rapide', text: 'Nos entrepôts fonctionnent 24 h sur 24, 7 j sur 7 — expédition possible dans les 8 h suivant la commande.' },
-    { icon: RotateCcw, title: 'Retours des articles', text: 'Retour possible dans les 30 jours sans justification.' },
-    { icon: ShieldCheck, title: 'Sans défauts', text: 'Les produits que nous vous livrons sont exempts de défauts.' },
+    { icon: Truck, title: t('trustFastTitle'), text: t('trustFastText') },
+    { icon: RotateCcw, title: t('trustReturnsTitle'), text: t('trustReturnsText') },
+    { icon: ShieldCheck, title: t('trustNoDefectsTitle'), text: t('trustNoDefectsText') },
   ];
   return (
     <View style={[styles.box, { gap: 14 }]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Package size={18} color={colors.gray900} />
-        <Text style={{ fontSize: 16, fontWeight: '600' }}>Achats fiables</Text>
+        <Text style={{ fontSize: 16, fontWeight: '600' }}>{t('trustTitle')}</Text>
       </View>
       {items.map(({ icon: Icon, title, text }) => (
         <View key={title} style={{ flexDirection: 'row', gap: 10 }}>

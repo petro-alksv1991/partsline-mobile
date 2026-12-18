@@ -3,6 +3,8 @@ import { FlatList, Pressable, StyleSheet, useWindowDimensions, View } from 'reac
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { colors } from '@/lib/theme';
+import { useT } from '@/i18n';
+import { shopMessages } from '@/i18n/messages/shop';
 
 const BANNERS = [
   { key: '1', src: require('@/assets/images/banners/baner_1.jpg'), appointment: true },
@@ -15,6 +17,7 @@ const AUTOPLAY_MS = 10_000;
 /** Банери головної (як components/home/banner-carousel.tsx): 2:1, автопрокрутка 10 с. */
 export function BannerCarousel() {
   const { width } = useWindowDimensions();
+  const t = useT(shopMessages);
   const listRef = useRef<FlatList>(null);
   const [current, setCurrent] = useState(0);
 
@@ -42,7 +45,7 @@ export function BannerCarousel() {
           <Pressable
             disabled={!item.appointment}
             onPress={() => router.navigate('/service')}
-            accessibilityLabel={item.appointment ? 'Prendre rendez-vous' : `Promotion Partsline ${index + 1}`}>
+            accessibilityLabel={item.appointment ? t('bannerAppointment') : t('bannerPromo', { n: index + 1 })}>
             <Image source={item.src} style={{ width, height: width / 2 }} contentFit="fill" />
           </Pressable>
         )}

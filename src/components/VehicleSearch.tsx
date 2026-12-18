@@ -8,27 +8,31 @@ import type { TecDocEngine, TecDocMake, TecDocModelSeries } from '@/lib/types';
 import { useVehicle, type SearchTab, type SelectedVehicle } from '@/store/vehicle';
 import { Button, Input, Notice } from './ui';
 import { PickerField, type PickerOption } from './PickerModal';
+import { translate, useT } from '@/i18n';
+import { commonMessages } from '@/i18n/messages/common';
+import { garageMessages } from '@/i18n/messages/garage';
 
-const TABS: { key: SearchTab; label: string; image: number }[] = [
-  { key: 'PLATE', label: 'Par Plaque', image: require('@/assets/images/plaque.jpeg') },
-  { key: 'VEH', label: 'Par Véhicule', image: require('@/assets/images/voiture.png') },
-  { key: 'VIN', label: 'Par VIN', image: require('@/assets/images/vin.png') },
+const TABS: { key: SearchTab; label: 'tabPlate' | 'tabVehicle' | 'tabVin'; image: number }[] = [
+  { key: 'PLATE', label: 'tabPlate', image: require('@/assets/images/plaque.jpeg') },
+  { key: 'VEH', label: 'tabVehicle', image: require('@/assets/images/voiture.png') },
+  { key: 'VIN', label: 'tabVin', image: require('@/assets/images/vin.png') },
 ];
 
 type Found = (v: SelectedVehicle) => void;
 
 function errorText(e: unknown) {
-  return e instanceof ApiError ? e.message : 'Erreur de connexion au serveur';
+  return e instanceof ApiError ? e.message : translate(commonMessages, 'connectionError');
 }
 
 function PlateSearch({ onFound }: { onFound: Found }) {
+  const t = useT(garageMessages);
   const [plate, setPlate] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function submit() {
     const q = plate.trim();
-    if (!q) return setError("Veuillez entrer une plaque d'immatriculation");
+    if (!q) return setError(t('enterPlate'));
     setError(null);
     setLoading(true);
     try {
@@ -53,23 +57,24 @@ function PlateSearch({ onFound }: { onFound: Found }) {
         onSubmitEditing={submit}
         editable={!loading}
       />
-      <Button title={loading ? 'Recherche…' : 'Rechercher'} variant="black" loading={loading} onPress={submit} />
+      <Button title={loading ? t('searching') : t('search')} variant="black" loading={loading} onPress={submit} />
       {error ? <Notice text={error} /> : null}
     </View>
   );
 }
 
-const FUEL_GROUPS = ['Diesel', 'Essence', 'Hybride', 'Électrique', 'Autre'] as const;
-function fuelGroup(engineType?: string) {
+const FUEL_GROUPS = ['fuelDiesel', 'fuelPetrol', 'fuelHybrid', 'fuelElectric', 'fuelOther'] as const;
+function fuelGroup(engineType?: string): (typeof FUEL_GROUPS)[number] {
   const ft = engineType?.toLowerCase() ?? '';
-  if (ft.includes('diesel')) return 'Diesel';
-  if (ft.includes('essence') || ft.includes('petrol') || ft.includes('benzi')) return 'Essence';
-  if (ft.includes('hybrid')) return 'Hybride';
-  if (ft.includes('electr') || ft.includes('électr')) return 'Électrique';
-  return 'Autre';
+  if (ft.includes('diesel')) return 'fuelDiesel';
+  if (ft.includes('essence') || ft.includes('petrol') || ft.includes('benzi')) return 'fuelPetrol';
+  if (ft.includes('hybrid')) return 'fuelHybrid';
+  if (ft.includes('electr') || ft.includes('électr')) return 'fuelElectric';
+  return 'fuelOther';
 }
 
 function ModelSearch({ onFound }: { onFound: Found }) {
+  const t = useT(garageMessages);
   const [mfrId, setMfrId] = useState<number | null>(null);
   const [seriesId, setSeriesId] = useState<number | null>(null);
   const [kType, setKType] = useState<number | null>(null);
@@ -98,7 +103,7 @@ function ModelSearch({ onFound }: { onFound: Found }) {
       .filter((e) => fuelGroup(e.engineType) === g)
       .map((e) => ({
         value: e.kTypeNumber,
-        group: g,
+        group: t(g),
         label: `${e.description} ${e.powerKw ?? ''}kW ${e.cylinderCapacityCcm ?? ''}cm³`,
         sublabel: `${e.constructionIntervalFrom ?? ''} → ${e.constructionIntervalTo ?? ''}`,
       })),
@@ -118,7 +123,7 @@ function ModelSearch({ onFound }: { onFound: Found }) {
   return (
     <View style={{ gap: 12 }}>
       <PickerField
-        placeholder="Marque"
+        placeholder={t('brand')}
         value={mfrId}
         loading={makes.isLoading}
         disabled={!makes.data?.length}
@@ -130,7 +135,7 @@ function ModelSearch({ onFound }: { onFound: Found }) {
         }}
       />
       <PickerField
-        placeholder="Modèle"
+        placeholder={t('model')}
         value={seriesId}
         loading={models.isFetching}
         disabled={!mfrId}
@@ -141,7 +146,7 @@ function ModelSearch({ onFound }: { onFound: Found }) {
         }}
       />
       <PickerField
-        placeholder="Motorisation"
+        placeholder={t('engine')}
         value={kType}
         loading={engines.isFetching}
         disabled={!seriesId}
@@ -149,12 +154,13 @@ function ModelSearch({ onFound }: { onFound: Found }) {
         onChange={(v) => setKType(Number(v))}
       />
       {makes.error ? <Notice text={errorText(makes.error)} /> : null}
-      <Button title="Rechercher les pièces" variant="black" disabled={!kType} onPress={submit} />
+      <Button title={t('searchParts')} variant="black" disabled={!kType} onPress={submit} />
     </View>
   );
 }
 
 function VinSearch({ onFound }: { onFound: Found }) {
+  const t = useT(garageMessages);
   const [vin, setVin] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -163,7 +169,7 @@ function VinSearch({ onFound }: { onFound: Found }) {
   const tooShort = clean.length > 0 && clean.length < 17;
 
   async function submit() {
-    if (!valid) return setError('VIN invalide — 17 caractères alphanumériques requis (I, O, Q exclus)');
+    if (!valid) return setError(t('vinInvalid'));
     setError(null);
     setLoading(true);
     try {
@@ -185,17 +191,17 @@ function VinSearch({ onFound }: { onFound: Found }) {
           setVin(t.toUpperCase());
           setError(null);
         }}
-        placeholder="Ex: WDD2050421F123456"
+        placeholder={t('vinPlaceholder')}
         autoCapitalize="characters"
         autoCorrect={false}
         maxLength={20}
         style={{ fontFamily: 'monospace' }}
-        error={tooShort ? `${clean.length} / 17 caractères` : null}
+        error={tooShort ? t('vinLength', { n: clean.length }) : null}
         returnKeyType="search"
         onSubmitEditing={submit}
       />
-      <Button title={loading ? 'Recherche…' : 'Rechercher'} variant="black" loading={loading} disabled={!valid} onPress={submit} />
-      <Text style={{ fontSize: 12, color: colors.gray400 }}>17 caractères — visible sur la carte grise (rubrique E)</Text>
+      <Button title={loading ? t('searching') : t('search')} variant="black" loading={loading} disabled={!valid} onPress={submit} />
+      <Text style={{ fontSize: 12, color: colors.gray400 }}>{t('vinHint')}</Text>
       {error ? <Notice text={error} /> : null}
     </View>
   );
@@ -203,6 +209,7 @@ function VinSearch({ onFound }: { onFound: Found }) {
 
 /** Три вкладки пошуку авто (як VehicleSearchWidget на сайті). */
 export function VehicleSearchPanel({ onDone }: { onDone?: () => void }) {
+  const t = useT(garageMessages);
   const [tab, setTab] = useState<SearchTab>('PLATE');
   const setVehicle = useVehicle((s) => s.setVehicle);
   const found = (v: SelectedVehicle) => {
@@ -212,12 +219,12 @@ export function VehicleSearchPanel({ onDone }: { onDone?: () => void }) {
   return (
     <View style={styles.box}>
       <View style={styles.tabs}>
-        {TABS.map((t) => {
-          const active = t.key === tab;
+        {TABS.map((tb) => {
+          const active = tb.key === tab;
           return (
-            <Pressable key={t.key} onPress={() => setTab(t.key)} style={[styles.tab, active && { backgroundColor: colors.orangeTint }]}>
-              <Image source={t.image} style={{ width: 40, height: 40 }} contentFit="contain" />
-              <Text style={[styles.tabLabel, { color: active ? colors.orange : colors.gray500 }]}>{t.label}</Text>
+            <Pressable key={tb.key} onPress={() => setTab(tb.key)} style={[styles.tab, active && { backgroundColor: colors.orangeTint }]}>
+              <Image source={tb.image} style={{ width: 40, height: 40 }} contentFit="contain" />
+              <Text style={[styles.tabLabel, { color: active ? colors.orange : colors.gray500 }]}>{t(tb.label)}</Text>
               {active ? <View style={styles.tabBar} /> : null}
             </Pressable>
           );

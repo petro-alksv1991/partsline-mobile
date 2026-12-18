@@ -11,6 +11,8 @@ import { colors, radius } from '@/lib/theme';
 import type { ListProduct } from '@/lib/types';
 import { ProductCard } from '@/components/ProductCard';
 import { Empty, ErrorView, Loading } from '@/components/ui';
+import { useT } from '@/i18n';
+import { shopMessages } from '@/i18n/messages/shop';
 
 type Suggestion = { id: number; title: string; slug: string; sku: string | null; code: string | null; images: { url: string }[] };
 
@@ -27,6 +29,7 @@ function useDebounced<T>(value: T, ms: number) {
 export default function SearchScreen() {
   const params = useLocalSearchParams<{ q?: string }>();
   const insets = useSafeAreaInsets();
+  const t = useT(shopMessages);
   const [text, setText] = useState(params.q ?? '');
   const [query, setQuery] = useState(params.q ?? '');
   const debounced = useDebounced(text.trim(), 300);
@@ -59,7 +62,7 @@ export default function SearchScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.appBg }}>
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-        <Pressable hitSlop={10} onPress={() => router.back()} accessibilityLabel="Retour">
+        <Pressable hitSlop={10} onPress={() => router.back()} accessibilityLabel={t('back')}>
           <ChevronLeft size={28} color={colors.gray900} />
         </Pressable>
         <View style={styles.field}>
@@ -67,22 +70,22 @@ export default function SearchScreen() {
             autoFocus={!params.q}
             value={text}
             onChangeText={setText}
-            placeholder="Recherche"
+            placeholder={t('searchPlaceholder')}
             placeholderTextColor={colors.gray400}
             returnKeyType="search"
             onSubmitEditing={submit}
             autoCorrect={false}
             style={styles.input}
-            accessibilityLabel="Recherche de produit"
+            accessibilityLabel={t('searchInputLabel')}
           />
           {suggest.isFetching ? <ActivityIndicator size="small" color={colors.gray400} /> : null}
           {text ? (
-            <Pressable hitSlop={8} onPress={() => setText('')} accessibilityLabel="Effacer">
+            <Pressable hitSlop={8} onPress={() => setText('')} accessibilityLabel={t('searchClear')}>
               <X size={18} color={colors.gray400} />
             </Pressable>
           ) : null}
         </View>
-        <Pressable hitSlop={8} onPress={submit} accessibilityLabel="Rechercher">
+        <Pressable hitSlop={8} onPress={submit} accessibilityLabel={t('searchSubmit')}>
           <Search size={24} color={colors.white} />
         </Pressable>
       </View>
@@ -94,11 +97,11 @@ export default function SearchScreen() {
           keyExtractor={(s) => String(s.id)}
           ListEmptyComponent={
             text.trim().length < 3 ? (
-              <Text style={styles.hint}>Saisissez au moins 3 caractères : nom, code ou cross-code.</Text>
+              <Text style={styles.hint}>{t('searchHint')}</Text>
             ) : undefined
           }
           renderItem={({ item }) => {
-            const meta = [item.sku && `SKU: ${item.sku}`, item.code && `Code: ${item.code}`].filter(Boolean).join(' · ');
+            const meta = [item.sku && `SKU: ${item.sku}`, item.code && t('searchCode', { code: item.code })].filter(Boolean).join(' · ');
             return (
               <Pressable
                 style={({ pressed }) => [styles.sugg, pressed && { backgroundColor: colors.blue50 }]}
@@ -127,7 +130,7 @@ export default function SearchScreen() {
             debounced.length >= 3 && (suggest.data?.length ?? 0) > 0 ? (
               <Pressable style={styles.all} onPress={submit}>
                 <Search size={16} color={colors.blue600} />
-                <Text style={{ color: colors.blue600, fontWeight: '500' }}>Voir tous les résultats</Text>
+                <Text style={{ color: colors.blue600, fontWeight: '500' }}>{t('seeAllResults')}</Text>
               </Pressable>
             ) : undefined
           }
@@ -139,9 +142,7 @@ export default function SearchScreen() {
           contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }}
           ListHeaderComponent={
             query.length >= 3 && !results.isLoading ? (
-              <Text style={{ fontSize: 14, color: colors.gray600 }}>
-                <Text style={{ fontWeight: '600' }}>{total}</Text> article{total > 1 ? 's' : ''} trouvé{total > 1 ? 's' : ''}
-              </Text>
+              <FoundCount total={total} />
             ) : undefined
           }
           renderItem={({ item }) => <ProductCard product={item} />}
@@ -149,19 +150,32 @@ export default function SearchScreen() {
           onEndReachedThreshold={0.5}
           ListEmptyComponent={
             query.length < 3 ? (
-              <Text style={styles.hint}>Saisissez au moins 3 caractères : nom, code ou cross-code.</Text>
+              <Text style={styles.hint}>{t('searchHint')}</Text>
             ) : results.isLoading ? (
               <Loading />
             ) : results.error ? (
               <ErrorView message={(results.error as Error).message} onRetry={() => results.refetch()} />
             ) : (
-              <Empty text="Aucun article trouvé." />
+              <Empty text={t('nothingFound')} />
             )
           }
           ListFooterComponent={results.isFetchingNextPage ? <ActivityIndicator color={colors.orange} /> : undefined}
         />
       )}
     </View>
+  );
+}
+
+/** «N articles trouvés» з виділеним жирним числом (позиція числа залежить від мови). */
+function FoundCount({ total }: { total: number }) {
+  const t = useT(shopMessages);
+  const [before, after = ''] = t.plural('foundCount', total, { count: '\u0000' }).split('\u0000');
+  return (
+    <Text style={{ fontSize: 14, color: colors.gray600 }}>
+      {before}
+      <Text style={{ fontWeight: '600' }}>{total}</Text>
+      {after}
+    </Text>
   );
 }
 

@@ -11,11 +11,15 @@ import type { Maintenance } from '@/lib/types';
 import { Empty, ErrorView, Loading } from '@/components/ui';
 import { RequireAuth } from '@/components/RequireAuth';
 import { CarPhoto, MaintenanceCard, RED, carKey, groupByCar } from '@/components/garage';
+import { useT } from '@/i18n';
+import { commonMessages } from '@/i18n/messages/common';
+import { garageMessages } from '@/i18n/messages/garage';
 
 export default function CarWorksScreen() {
+  const t = useT(garageMessages);
   return (
     <>
-      <Stack.Screen options={{ title: 'Travaux effectués' }} />
+      <Stack.Screen options={{ title: t('carWorksTitle') }} />
       <RequireAuth>
         <CarWorks />
       </RequireAuth>
@@ -25,6 +29,8 @@ export default function CarWorksScreen() {
 
 function CarWorks() {
   const { car } = useLocalSearchParams<{ car: string }>();
+  const t = useT(garageMessages);
+  const tc = useT(commonMessages);
   // «Prochain entretien» поки недоступний, тож за замовчуванням — історія робіт.
   const [view, setView] = useState<'history' | 'next'>('history');
   // Той самий ключ, що й на екрані гаража, — дані беруться з кешу без нового запиту.
@@ -35,8 +41,8 @@ function CarWorks() {
   );
 
   if (q.isLoading) return <Loading />;
-  if (q.error) return <ErrorView message={(q.error as Error).message || 'Erreur serveur'} onRetry={q.refetch} />;
-  if (!group) return <Empty text="Aucun entretien trouvé pour ce véhicule." />;
+  if (q.error) return <ErrorView message={(q.error as Error).message || tc('serverError')} onRetry={q.refetch} />;
+  if (!group) return <Empty text={t('noCarMaintenances')} />;
 
   const count = group.maintenances.length;
 
@@ -49,10 +55,10 @@ function CarWorks() {
         <View style={styles.corner} />
         <CarPhoto uri={group.carImage} label={group.carBrand ?? group.carNumber} />
         <View style={{ flex: 1, gap: 4 }}>
-          <Text style={styles.carBrand} numberOfLines={1}>{(group.carBrand || 'Mon véhicule').toUpperCase()}</Text>
+          <Text style={styles.carBrand} numberOfLines={1}>{(group.carBrand || t('myVehicle')).toUpperCase()}</Text>
           <Text style={styles.plate}>{group.carNumber.toUpperCase()}</Text>
           <Text style={{ fontSize: 12, color: RED, fontWeight: '600' }}>
-            {count} {count > 1 ? 'entretiens' : 'entretien'}
+            {t.plural('maintenances', count)}
           </Text>
         </View>
       </View>
@@ -61,14 +67,14 @@ function CarWorks() {
         <Tile
           icon={OilCan}
           image={oilImage}
-          title="Prochain entretien"
-          subtitle="Votre entretien planifié"
+          title={t('nextMaintenance')}
+          subtitle={t('nextMaintenanceSub')}
           disabled
         />
         <Tile
           icon={NotepadText}
-          title="Historique d'entretien"
-          subtitle="Tous les entretiens réalisés"
+          title={t('maintenanceHistory')}
+          subtitle={t('maintenanceHistorySub')}
           active={view === 'history'}
           onPress={() => setView('history')}
         />
@@ -112,6 +118,7 @@ function Tile({
   disabled?: boolean;
   onPress?: () => void;
 }) {
+  const t = useT(garageMessages);
   return (
     <Pressable
       onPress={onPress}
@@ -133,7 +140,7 @@ function Tile({
       <View style={styles.tileBody}>
         <View style={{ flex: 1 }}>
           <Text style={styles.tileTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{title}</Text>
-          <Text style={styles.tileText} numberOfLines={1}>{disabled ? 'Bientôt disponible' : subtitle}</Text>
+          <Text style={styles.tileText} numberOfLines={1}>{disabled ? t('comingSoon') : subtitle}</Text>
         </View>
         <View style={[styles.tileChev, { backgroundColor: active ? RED : colors.gray600 }]}>
           <ChevronRight size={16} color={colors.white} strokeWidth={2.6} />

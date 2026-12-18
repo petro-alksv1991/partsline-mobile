@@ -14,11 +14,14 @@ import { useAuth } from '@/store/auth';
 import { StartupScreen } from '@/components/StartupScreen';
 import { Toast } from '@/components/Toast';
 import { AppTabBar } from '@/components/AppTabBar';
+import { useT } from '@/i18n';
+import { commonMessages } from '@/i18n/messages/common';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
   const hydrated = useAuth((s) => s.hydrated);
+  const t = useT(commonMessages);
   // StartupScreen ховає нативний сплеш, щойно покаже свою картинку.
   const { progress, ready } = useStartup();
   const [loading, setLoading] = useState(true);
@@ -44,13 +47,13 @@ export default function RootLayout() {
               }}>
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
               <Stack.Screen name="search" options={{ headerShown: false, animation: 'fade' }} />
-              <Stack.Screen name="vehicle" options={{ title: 'Mon véhicule', presentation: 'modal' }} />
-              <Stack.Screen name="checkout" options={{ title: 'Commande' }} />
-              <Stack.Screen name="service" options={{ title: 'Prendre rendez-vous' }} />
-              <Stack.Screen name="messages" options={{ title: 'Messages' }} />
-              <Stack.Screen name="auth/login" options={{ title: 'Connexion' }} />
-              <Stack.Screen name="auth/register" options={{ title: 'Inscription' }} />
-              <Stack.Screen name="auth/forgot" options={{ title: 'Mot de passe oublié' }} />
+              <Stack.Screen name="vehicle" options={{ title: t('titleVehicle'), presentation: 'modal' }} />
+              <Stack.Screen name="checkout" options={{ title: t('titleCheckout') }} />
+              <Stack.Screen name="service" options={{ title: t('titleService') }} />
+              <Stack.Screen name="messages" options={{ title: t('titleMessages') }} />
+              <Stack.Screen name="auth/login" options={{ title: t('titleLogin') }} />
+              <Stack.Screen name="auth/register" options={{ title: t('titleRegister') }} />
+              <Stack.Screen name="auth/forgot" options={{ title: t('titleForgot') }} />
             </Stack>
             {/* Панель вкладок під усіма екранами, а не лише всередині (tabs). */}
             <AppTabBar />

@@ -3,13 +3,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Check, X } from 'lucide-react-native';
 import { colors, radius } from '@/lib/theme';
 import type { AttributeFilter } from '@/lib/types';
+import { useT } from '@/i18n';
+import { productMessages, type ProductMessageKey } from '@/i18n/messages/product';
 import { Button } from './ui';
 
 export type SortOrder = 'none' | 'asc' | 'desc';
-const SORTS: { key: SortOrder; label: string }[] = [
-  { key: 'none', label: 'Par défaut' },
-  { key: 'asc', label: 'Prix ↑' },
-  { key: 'desc', label: 'Prix ↓' },
+const SORTS: { key: SortOrder; label: ProductMessageKey }[] = [
+  { key: 'none', label: 'sortDefault' },
+  { key: 'asc', label: 'sortPriceAsc' },
+  { key: 'desc', label: 'sortPriceDesc' },
 ];
 
 function Option({ label, count, checked, onPress }: { label: string; count?: number; checked: boolean; onPress: () => void }) {
@@ -52,30 +54,31 @@ export function FilterSheet({
   onReset: () => void;
   total: number;
 }) {
+  const t = useT(productMessages);
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: colors.white }}>
         <View style={styles.header}>
-          <Text style={{ fontSize: 18, fontWeight: '700' }}>Filtres</Text>
-          <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Fermer">
+          <Text style={{ fontSize: 18, fontWeight: '700' }}>{t('filters')}</Text>
+          <Pressable onPress={onClose} hitSlop={10} accessibilityLabel={t('close')}>
             <X size={24} color={colors.gray900} />
           </Pressable>
         </View>
         <ScrollView contentContainerStyle={{ padding: 16, gap: 24 }}>
           <View>
-            <Text style={styles.title}>Trier</Text>
+            <Text style={styles.title}>{t('sort')}</Text>
             <View style={styles.segment}>
               {SORTS.map((s) => (
                 <Pressable key={s.key} onPress={() => onSort(s.key)} style={[styles.segItem, sort === s.key && { backgroundColor: colors.orange }]}>
-                  <Text style={{ fontSize: 13, fontWeight: '500', color: sort === s.key ? colors.white : colors.gray600 }}>{s.label}</Text>
+                  <Text style={{ fontSize: 13, fontWeight: '500', color: sort === s.key ? colors.white : colors.gray600 }}>{t(s.label)}</Text>
                 </Pressable>
               ))}
             </View>
           </View>
           {brands.length > 0 ? (
             <View>
-              <Text style={styles.title}>Marque</Text>
+              <Text style={styles.title}>{t('brand')}</Text>
               {brands.map((b) => (
                 <Option key={b} label={b} checked={brandFilters.includes(b)} onPress={() => onToggleBrand(b)} />
               ))}
@@ -84,16 +87,16 @@ export function FilterSheet({
           {filters.map((f) => (
             <View key={f.slug}>
               <Text style={styles.title}>{f.name}</Text>
-              {f.terms.map((t) => {
-                const key = `${f.slug}:${t.slug}`;
-                return <Option key={key} label={t.name} count={t.count} checked={selectedAttrs.includes(key)} onPress={() => onToggleAttr(key)} />;
+              {f.terms.map((term) => {
+                const key = `${f.slug}:${term.slug}`;
+                return <Option key={key} label={term.name} count={term.count} checked={selectedAttrs.includes(key)} onPress={() => onToggleAttr(key)} />;
               })}
             </View>
           ))}
         </ScrollView>
         <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
-          <Button title="Effacer" variant="outline" onPress={onReset} style={{ flex: 1 }} />
-          <Button title={`Voir ${total} article${total > 1 ? 's' : ''}`} onPress={onClose} style={{ flex: 2 }} />
+          <Button title={t('clear')} variant="outline" onPress={onReset} style={{ flex: 1 }} />
+          <Button title={t.plural('showItems', total)} onPress={onClose} style={{ flex: 2 }} />
         </View>
       </View>
     </Modal>

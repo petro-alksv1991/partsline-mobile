@@ -15,6 +15,9 @@ import {
 } from 'react-native';
 import { Eye, EyeOff } from 'lucide-react-native';
 import { colors, radius } from '@/lib/theme';
+import { useT } from '@/i18n';
+import { accountMessages } from '@/i18n/messages/account';
+import { commonMessages } from '@/i18n/messages/common';
 
 type Variant = 'orange' | 'black' | 'outline' | 'outlineOrange' | 'ghost' | 'danger' | 'blue' | 'brand';
 
@@ -118,6 +121,7 @@ export function Input({ label, error, prefix, suffix, style, ref, ...props }: Te
 
 /** Поле пароля з кнопкою «око» для показу/приховування введеного пароля. */
 export function PasswordInput(props: Omit<React.ComponentProps<typeof Input>, 'secureTextEntry' | 'suffix'>) {
+  const t = useT(accountMessages);
   const [visible, setVisible] = useState(false);
   const I = visible ? EyeOff : Eye;
   return (
@@ -132,7 +136,7 @@ export function PasswordInput(props: Omit<React.ComponentProps<typeof Input>, 's
           hitSlop={8}
           style={styles.eye}
           accessibilityRole="button"
-          accessibilityLabel={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}>
+          accessibilityLabel={visible ? t('hidePassword') : t('showPassword')}>
           <I size={20} color={colors.gray500} />
         </Pressable>
       }
@@ -154,12 +158,14 @@ export function Loading({ label }: { label?: string }) {
 }
 
 export function ErrorView({ message, onRetry }: { message?: string; onRetry?: () => void }) {
+  const t = useT(accountMessages);
+  const tc = useT(commonMessages);
   return (
     <View style={styles.center}>
       <Text style={[styles.muted, { color: colors.red600, textAlign: 'center' }]}>
-        {message || 'Erreur de connexion au serveur.'}
+        {message || `${tc('connectionError')}.`}
       </Text>
-      {onRetry ? <Button title="Réessayer" variant="outline" size="sm" onPress={onRetry} style={{ marginTop: 12 }} /> : null}
+      {onRetry ? <Button title={t('retry')} variant="outline" size="sm" onPress={onRetry} style={{ marginTop: 12 }} /> : null}
     </View>
   );
 }

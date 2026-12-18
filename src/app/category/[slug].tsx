@@ -14,6 +14,8 @@ import { ProductCard } from '@/components/ProductCard';
 import { CategoryScheme } from '@/components/CategoryScheme';
 import { FilterSheet, type SortOrder } from '@/components/FilterSheet';
 import { Empty, ErrorView, Loading } from '@/components/ui';
+import { useT } from '@/i18n';
+import { productMessages } from '@/i18n/messages/product';
 
 type CategoryResponse = {
   category: { name: string; slug: string; description: string | null; children: SubCategory[] };
@@ -24,6 +26,7 @@ type CategoryResponse = {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export default function CategoryScreen() {
+  const t = useT(productMessages);
   const params = useLocalSearchParams<{ slug: string; sub?: string }>();
   const cat = useQuery({
     queryKey: ['category', params.slug],
@@ -53,7 +56,7 @@ export default function CategoryScreen() {
               {cat.data?.category.description ? <Text style={styles.desc}>{cat.data.category.description}</Text> : null}
             </View>
           }
-          ListEmptyComponent={<Empty text="Sélectionnez une sous-catégorie dans le menu." />}
+          ListEmptyComponent={<Empty text={t('selectSubcategory')} />}
           ItemSeparatorComponent={() => <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: colors.gray200 }} />}
           renderItem={({ item }) => {
             const mfr = findManufacturer(item.name, item.description);
@@ -106,6 +109,7 @@ function ProductList({
   subDescription: string | null;
   findManufacturer: ReturnType<typeof createManufacturerMatcher>;
 }) {
+  const t = useT(productMessages);
   const vehicle = useVehicle((s) => s.selectedVehicle);
   const vehicleHydrated = useVehicle((s) => s.hydrated);
   const [attrs, setAttrs] = useState<string[]>([]);
@@ -176,15 +180,15 @@ function ProductList({
         {!vehicle ? (
           <Pressable style={styles.vehicleHint} onPress={() => router.push('/vehicle')}>
             <Car size={20} color={colors.orange} />
-            <Text style={{ flex: 1, color: colors.gray800, fontSize: 14 }}>Sélectionnez votre véhicule pour voir les pièces compatibles</Text>
+            <Text style={{ flex: 1, color: colors.gray800, fontSize: 14 }}>{t('selectVehicleHint')}</Text>
             <ChevronRight size={18} color={colors.orange} />
           </Pressable>
         ) : null}
         {first ? (
           <View style={styles.countRow}>
             <Text style={{ fontSize: 14, color: colors.gray600, flex: 1 }}>
-              Nombre d&apos;articles trouvés : <Text style={{ fontWeight: '600' }}>{first.totalCount}</Text>
-              {vehicle ? <Text style={{ color: colors.orange600, fontWeight: '500' }}> — compatibles avec votre véhicule</Text> : null}
+              {t('itemsFound')} <Text style={{ fontWeight: '600' }}>{first.totalCount}</Text>
+              {vehicle ? <Text style={{ color: colors.orange600, fontWeight: '500' }}> — {t('compatibleWithVehicle')}</Text> : null}
             </Text>
           </View>
         ) : null}
@@ -226,11 +230,11 @@ function ProductList({
         refreshControl={<RefreshControl refreshing={products.isRefetching && !products.isFetchingNextPage} onRefresh={() => void products.refetch()} tintColor={colors.orange} />}
         ListEmptyComponent={
           products.isLoading || !vehicleHydrated ? (
-            <Loading label="Chargement des produits…" />
+            <Loading label={t('loadingProducts')} />
           ) : products.error ? (
-            <ErrorView message="Erreur lors du chargement des produits." onRetry={() => products.refetch()} />
+            <ErrorView message={t('loadProductsError')} onRetry={() => products.refetch()} />
           ) : (
-            <Empty text={vehicle ? 'Aucun article compatible avec ce véhicule en stock.' : 'Aucun article dans cette catégorie.'} />
+            <Empty text={vehicle ? t('noCompatibleItems') : t('noItemsInCategory')} />
           )
         }
         ListFooterComponent={products.isFetchingNextPage ? <ActivityIndicator style={{ margin: 20 }} color={colors.orange} /> : undefined}
@@ -242,7 +246,7 @@ function ProductList({
         <View style={styles.floating} pointerEvents="box-none">
           <Pressable style={styles.filterBtn} onPress={() => setFiltersOpen(true)}>
             <SlidersHorizontal size={18} color={colors.white} />
-            <Text style={{ color: colors.white, fontWeight: '600', fontSize: 15 }}>Filtres et tri</Text>
+            <Text style={{ color: colors.white, fontWeight: '600', fontSize: 15 }}>{t('filtersAndSort')}</Text>
             {activeFilters > 0 ? (
               <View style={styles.badge}>
                 <Text style={{ color: colors.orange, fontSize: 12, fontWeight: '700' }}>{activeFilters}</Text>

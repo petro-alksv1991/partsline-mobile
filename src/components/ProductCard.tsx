@@ -7,6 +7,8 @@ import { formatPrice } from '@/lib/format';
 import { colors, radius, shadow } from '@/lib/theme';
 import type { ListProduct, Manufacturer } from '@/lib/types';
 import { AddToCartIcon } from './AddToCart';
+import { useT } from '@/i18n';
+import { productMessages } from '@/i18n/messages/product';
 import { InStock, MadeToOrder, SideIcon } from './product-bits';
 
 /** Картка товару — мобільна версія з components/category/CategoryProducts.tsx. */
@@ -19,6 +21,7 @@ export const ProductCard = memo(function ProductCard({
   manufacturer?: Manufacturer | null;
   priority?: boolean;
 }) {
+  const t = useT(productMessages);
   const img = imageSource(p.images[0]?.url, 112);
   const cartProduct = {
     id: p.id,
@@ -41,7 +44,7 @@ export const ProductCard = memo(function ProductCard({
           {img ? (
             <Image source={img} style={StyleSheet.absoluteFill} contentFit="contain" priority={priority ? 'high' : 'normal'} transition={150} />
           ) : (
-            <Text style={styles.noPhoto}>Photo indisponible</Text>
+            <Text style={styles.noPhoto}>{t('photoUnavailable')}</Text>
           )}
         </View>
       </View>
@@ -49,7 +52,7 @@ export const ProductCard = memo(function ProductCard({
         <Text style={styles.title}>{p.title}</Text>
         {p.compatibilityUncertain ? (
           <View style={styles.uncertain}>
-            <Text style={{ color: colors.amber700, fontSize: 12, fontWeight: '500' }}>À confirmer avant achat</Text>
+            <Text style={{ color: colors.amber700, fontSize: 12, fontWeight: '500' }}>{t('confirmBeforePurchase')}</Text>
           </View>
         ) : null}
         {p.description ? (

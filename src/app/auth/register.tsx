@@ -6,10 +6,15 @@ import { api } from '@/lib/api';
 import { colors } from '@/lib/theme';
 import { Button, Input, Notice, PasswordInput } from '@/components/ui';
 import { AuthScreen } from '@/components/AuthScreen';
+import { useT } from '@/i18n';
+import { accountMessages } from '@/i18n/messages/account';
+import { commonMessages } from '@/i18n/messages/common';
 
 type Errors = { email?: string; password?: string; phone?: string };
 
 export default function Register() {
+  const t = useT(accountMessages);
+  const tc = useT(commonMessages);
   const [email, setEmail] = useState('');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -25,11 +30,11 @@ export default function Register() {
     const digits = phone.replace(/\D/g, '');
     const fullPhone = `+33${digits}`;
     const e: Errors = {};
-    if (!email.trim()) e.email = "L'adresse e-mail est requise";
-    else if (!/^\S+@\S+\.\S+$/.test(email.trim())) e.email = 'Adresse e-mail invalide';
-    if (!digits) e.phone = 'Le numéro de téléphone est requis';
-    else if (!/^\+33[0-9]{9}$/.test(fullPhone)) e.phone = 'Format de numéro de téléphone invalide (ex: +33xxxxxxxxx)';
-    if (password.length < 8) e.password = 'Le mot de passe doit contenir au moins 8 caractères';
+    if (!email.trim()) e.email = t('emailRequired');
+    else if (!/^\S+@\S+\.\S+$/.test(email.trim())) e.email = t('emailInvalid');
+    if (!digits) e.phone = t('phoneRequired');
+    else if (!/^\+33[0-9]{9}$/.test(fullPhone)) e.phone = t('phoneInvalid');
+    if (password.length < 8) e.password = t('passwordMin');
     setErrors(e);
     if (Object.keys(e).length) return;
     setLoading(true);
@@ -46,7 +51,7 @@ export default function Register() {
       });
       setDone(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erreur d'inscription");
+      setError(err instanceof Error ? err.message : t('registerError'));
     } finally {
       setLoading(false);
     }
@@ -54,36 +59,36 @@ export default function Register() {
 
   if (done) {
     return (
-      <AuthScreen title="Inscription">
+      <AuthScreen title={tc('titleRegister')}>
         <View style={{ alignItems: 'center', gap: 12, paddingVertical: 24 }}>
           <MailCheck size={56} color={colors.green700} />
           <Text style={{ textAlign: 'center', color: colors.gray600, fontSize: 15 }}>
-            Un e-mail de confirmation d’inscription a été envoyé à votre adresse électronique.
+            {t('registerSent')}
           </Text>
         </View>
-        <Button title="Se connecter" variant="black" onPress={() => router.replace('/auth/login')} />
+        <Button title={t('signIn')} variant="black" onPress={() => router.replace('/auth/login')} />
       </AuthScreen>
     );
   }
 
   return (
-    <AuthScreen title="Inscription">
-      <Input label="E-mail" placeholder="email@example.com" value={email} onChangeText={setEmail} error={errors.email} keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
+    <AuthScreen title={tc('titleRegister')}>
+      <Input label={t('emailLabel')} placeholder="email@example.com" value={email} onChangeText={setEmail} error={errors.email} keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <View style={{ flex: 1 }}>
-          <Input placeholder="Prénom (optionnel)" value={firstName} onChangeText={setFirstName} autoComplete="given-name" />
+          <Input placeholder={t('firstNameOptional')} value={firstName} onChangeText={setFirstName} autoComplete="given-name" />
         </View>
         <View style={{ flex: 1 }}>
-          <Input placeholder="Nom (optionnel)" value={lastName} onChangeText={setLastName} autoComplete="family-name" />
+          <Input placeholder={t('lastNameOptional')} value={lastName} onChangeText={setLastName} autoComplete="family-name" />
         </View>
       </View>
-      <Input label="Téléphone" prefix="+33" placeholder="xxxxxxxxx" value={phone} onChangeText={(v) => setPhone(v.replace(/[^\d\s]/g, '').slice(0, 12))} error={errors.phone} keyboardType="phone-pad" maxLength={12} />
-      <PasswordInput label="Mot de passe" placeholder="Mot de passe" value={password} onChangeText={setPassword} error={errors.password} autoComplete="new-password" textContentType="newPassword" />
+      <Input label={t('phoneLabel')} prefix="+33" placeholder="xxxxxxxxx" value={phone} onChangeText={(v) => setPhone(v.replace(/[^\d\s]/g, '').slice(0, 12))} error={errors.phone} keyboardType="phone-pad" maxLength={12} />
+      <PasswordInput label={t('passwordLabel')} placeholder={t('passwordPlaceholder')} value={password} onChangeText={setPassword} error={errors.password} autoComplete="new-password" textContentType="newPassword" />
       {error ? <Notice text={error} /> : null}
-      <Button title={loading ? 'Inscription…' : "S'inscrire"} variant="black" loading={loading} onPress={submit} />
+      <Button title={loading ? t('signingUp') : t('signUp')} variant="black" loading={loading} onPress={submit} />
       <Pressable onPress={() => router.replace('/auth/login')}>
         <Text style={{ color: colors.gray600, textAlign: 'center' }}>
-          Vous avez déjà un compte? <Text style={{ color: colors.blue600 }}>Se connecter</Text>
+          {t('haveAccount')} <Text style={{ color: colors.blue600 }}>{t('signIn')}</Text>
         </Text>
       </Pressable>
     </AuthScreen>

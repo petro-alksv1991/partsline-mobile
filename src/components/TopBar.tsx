@@ -13,6 +13,9 @@ import { router } from 'expo-router';
 import { Car, ChevronRight, Search } from 'lucide-react-native';
 import { colors, radius } from '@/lib/theme';
 import { useVehicle } from '@/store/vehicle';
+import { useT } from '@/i18n';
+import { commonMessages } from '@/i18n/messages/common';
+import { LanguageSwitcher } from './LanguageSwitcher';
 
 const SEARCH_HEIGHT = 42;
 const SEARCH_GAP = 10;
@@ -59,6 +62,7 @@ export function TopBar({
   searchVisible?: SharedValue<number>;
 }) {
   const insets = useSafeAreaInsets();
+  const t = useT(commonMessages);
   const vehicle = useVehicle((s) => s.selectedVehicle);
 
   const searchStyle = useAnimatedStyle(() => {
@@ -71,13 +75,18 @@ export function TopBar({
 
   return (
     <View style={[styles.bar, { paddingTop: insets.top + 8 }]}>
-      <Pressable style={styles.logoWrap} onPress={() => router.navigate('/')} accessibilityLabel="PartsLine">
-        <Image source={require('@/assets/images/logo-dark.png')} style={styles.logo} contentFit="contain" />
-      </Pressable>
+      <View style={styles.logoRow}>
+        <Pressable style={styles.logoWrap} onPress={() => router.navigate('/')} accessibilityLabel="PartsLine">
+          <Image source={require('@/assets/images/logo-dark.png')} style={styles.logo} contentFit="contain" />
+        </Pressable>
+        <View style={styles.lang}>
+          <LanguageSwitcher />
+        </View>
+      </View>
       {showSearch ? (
         <Animated.View style={[styles.searchWrap, searchStyle]}>
           <Pressable style={styles.search} onPress={() => router.push('/search')} accessibilityRole="search">
-            <Text style={styles.placeholder}>Recherche : nom, code, cross-code</Text>
+            <Text style={styles.placeholder}>{t('searchPlaceholder')}</Text>
             <Search size={20} color={colors.gray500} />
           </Pressable>
         </Animated.View>
@@ -86,7 +95,7 @@ export function TopBar({
         <Pressable style={styles.vehicle} onPress={() => router.push('/vehicle')}>
           <Car size={18} color={colors.orange} />
           <Text numberOfLines={1} style={styles.vehicleText}>
-            {vehicle ? vehicle.carName || vehicle.mfrName : 'Sélectionnez votre véhicule'}
+            {vehicle ? vehicle.carName || vehicle.mfrName : t('selectVehicle')}
           </Text>
           <ChevronRight size={18} color={colors.gray400} />
         </Pressable>
@@ -97,7 +106,9 @@ export function TopBar({
 
 const styles = StyleSheet.create({
   bar: { backgroundColor: colors.headerBg, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.headerBgBorder },
+  logoRow: { alignItems: 'center', justifyContent: 'center' },
   logoWrap: { alignSelf: 'center' },
+  lang: { position: 'absolute', right: 0, top: 0, bottom: 0, justifyContent: 'center' },
   logo: { width: 190, height: 37 },
   searchWrap: { overflow: 'hidden', justifyContent: 'flex-end' },
   search: {

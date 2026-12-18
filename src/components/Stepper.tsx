@@ -1,7 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '@/lib/theme';
+import { useT } from '@/i18n';
+import { accountMessages } from '@/i18n/messages/account';
 
 export function Stepper({ steps, current }: { steps: string[]; current: number }) {
+  const t = useT(accountMessages);
   return (
     <View style={styles.wrap}>
       <View style={{ flexDirection: 'row', gap: 4 }}>
@@ -10,7 +13,7 @@ export function Stepper({ steps, current }: { steps: string[]; current: number }
         ))}
       </View>
       <Text style={styles.text}>
-        Étape {current} sur {steps.length} — <Text style={{ fontWeight: '600', color: colors.gray900 }}>{steps[current - 1]}</Text>
+        {t('stepOf', { current, total: steps.length })} — <Text style={{ fontWeight: '600', color: colors.gray900 }}>{steps[current - 1]}</Text>
       </Text>
     </View>
   );

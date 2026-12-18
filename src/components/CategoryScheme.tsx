@@ -5,9 +5,11 @@ import Svg, { Line } from 'react-native-svg';
 import { imageSource } from '@/lib/config';
 import { colors } from '@/lib/theme';
 import type { Scheme, SchemeMarker } from '@/lib/types';
+import { useT } from '@/i18n';
+import { productMessages } from '@/i18n/messages/product';
 import { CopyButton } from './product-bits';
 
-const SIDE_LABEL = { L: 'Côté gauche', R: 'Côté droit' } as const;
+const SIDE_LABEL = { L: 'schemeSideLeft', R: 'schemeSideRight' } as const;
 const markerKey = (schemeId: number, m: SchemeMarker, i: number) => `${schemeId}-${m.number}-${i}`;
 
 function SchemeFigure({
@@ -21,6 +23,7 @@ function SchemeFigure({
   onSelect: (key: string, codeNorms: string[]) => void;
   onClear: (key: string) => void;
 }) {
+  const t = useT(productMessages);
   const { width } = useWindowDimensions();
   const [ratio, setRatio] = useState<number | null>(null);
   // Сцена 2:1 (як на сайті), картинка вписана в неї.
@@ -81,7 +84,7 @@ function SchemeFigure({
       </View>
       {chips.length > 0 ? (
         <View style={styles.caption}>
-          <Text style={{ fontSize: 12, color: colors.gray500 }}>Touchez un numéro pour filtrer les pièces :</Text>
+          <Text style={{ fontSize: 12, color: colors.gray500 }}>{t('schemeTapHint')}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {chips.map(({ marker, key }) => {
               const active = selected?.marker.number === marker.number;
@@ -95,9 +98,9 @@ function SchemeFigure({
           {selected && selected.marker.crossCodes.length > 0 ? (
             <View style={styles.codes}>
               {selected.marker.side ? (
-                <Text style={{ fontWeight: '500', color: colors.gray900 }}>{SIDE_LABEL[selected.marker.side]}</Text>
+                <Text style={{ fontWeight: '500', color: colors.gray900 }}>{t(SIDE_LABEL[selected.marker.side])}</Text>
               ) : null}
-              <Text style={{ fontSize: 12, color: colors.gray500, marginBottom: 4 }}>Marqueur {selected.marker.number}</Text>
+              <Text style={{ fontSize: 12, color: colors.gray500, marginBottom: 4 }}>{t('schemeMarker', { number: selected.marker.number })}</Text>
               {selected.marker.crossCodes.map((code, i) => (
                 <View key={`${code}-${i}`} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                   <Text style={{ fontWeight: '500', color: colors.gray900, flexShrink: 1 }}>{code}</Text>
@@ -119,10 +122,11 @@ export function CategoryScheme(props: {
   onSelect: (key: string, codeNorms: string[]) => void;
   onClear: (key: string) => void;
 }) {
+  const t = useT(productMessages);
   if (!props.schemes.length) return null;
   return (
     <View style={{ marginBottom: 16 }}>
-      <Text style={{ fontSize: 16, fontWeight: '600', paddingHorizontal: 16, marginBottom: 12 }}>Schéma</Text>
+      <Text style={{ fontSize: 16, fontWeight: '600', paddingHorizontal: 16, marginBottom: 12 }}>{t('scheme')}</Text>
       <View style={{ gap: 16 }}>
         {props.schemes.map((s) => (
           <SchemeFigure key={s.id} scheme={s} {...props} />
