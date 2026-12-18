@@ -4,7 +4,7 @@ import { colors, radius, shadow } from '@/lib/theme';
 
 export function FormScreen({ title, subtitle, children }: { title?: string; subtitle?: string; children: ReactNode }) {
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.gray50 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.appBg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
       <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
         <View style={{ backgroundColor: colors.white, borderRadius: radius.xl, padding: 16, gap: 14, ...shadow.card }}>
           {title ? <Text style={{ fontSize: 18, fontWeight: '700' }}>{title}</Text> : null}

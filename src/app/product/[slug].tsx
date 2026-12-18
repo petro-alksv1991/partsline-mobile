@@ -47,7 +47,7 @@ export default function ProductScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.white }}>
+    <View style={{ flex: 1, backgroundColor: colors.appBg }}>
       <Stack.Screen options={{ title: p.category?.name ?? '' }} />
       <ScrollView contentContainerStyle={{ paddingBottom: 110 }}>
         {p.category ? (

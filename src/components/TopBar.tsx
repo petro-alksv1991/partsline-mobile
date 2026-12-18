@@ -1,4 +1,3 @@
-import { useCallback } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
@@ -10,8 +9,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { Image } from 'expo-image';
-import { router, useFocusEffect } from 'expo-router';
-import { setStatusBarStyle } from 'expo-status-bar';
+import { router } from 'expo-router';
 import { Car, ChevronRight, Search } from 'lucide-react-native';
 import { colors, radius } from '@/lib/theme';
 import { useVehicle } from '@/store/vehicle';
@@ -62,14 +60,6 @@ export function TopBar({
 }) {
   const insets = useSafeAreaInsets();
   const vehicle = useVehicle((s) => s.selectedVehicle);
-
-  // Шапка світла — на час показу екрана потрібен темний статус-бар.
-  useFocusEffect(
-    useCallback(() => {
-      setStatusBarStyle('dark');
-      return () => setStatusBarStyle('light');
-    }, []),
-  );
 
   const searchStyle = useAnimatedStyle(() => {
     const p = searchVisible ? searchVisible.value : 1;

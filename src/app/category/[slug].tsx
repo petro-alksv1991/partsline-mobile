@@ -37,7 +37,7 @@ export default function CategoryScreen() {
   const title = sub ? activeSub?.name ?? '' : cat.data?.category.name ?? '';
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.white }}>
+    <View style={{ flex: 1, backgroundColor: colors.appBg }}>
       <Stack.Screen options={{ title }} />
       {cat.isLoading ? (
         <Loading />

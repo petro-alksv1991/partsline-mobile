@@ -57,10 +57,10 @@ export default function SearchScreen() {
   const items = results.data?.pages.flatMap((p) => p.products) ?? [];
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.white }}>
+    <View style={{ flex: 1, backgroundColor: colors.appBg }}>
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <Pressable hitSlop={10} onPress={() => router.back()} accessibilityLabel="Retour">
-          <ChevronLeft size={28} color={colors.white} />
+          <ChevronLeft size={28} color={colors.gray900} />
         </Pressable>
         <View style={styles.field}>
           <TextInput
@@ -166,7 +166,7 @@ export default function SearchScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { backgroundColor: colors.black, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingBottom: 12 },
+  header: { backgroundColor: colors.headerBg, borderBottomWidth: 1, borderBottomColor: colors.headerBgBorder, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingBottom: 12 },
   field: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.white, borderRadius: radius.md, paddingHorizontal: 12, height: 42 },
   input: { flex: 1, fontSize: 16, color: colors.gray900, paddingVertical: 0 },
   hint: { padding: 20, color: colors.gray600, fontSize: 15 },

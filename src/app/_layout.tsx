@@ -30,16 +30,16 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
-          <StatusBar style="light" />
+          <StatusBar style="dark" />
           {hydrated ? (
-            <View style={{ flex: 1, backgroundColor: colors.white }}>
+            <View style={{ flex: 1, backgroundColor: colors.appBg }}>
             <Stack
               screenOptions={{
-                headerStyle: { backgroundColor: colors.black },
-                headerTintColor: colors.white,
+                headerStyle: { backgroundColor: colors.headerBg },
+                headerTintColor: colors.gray900,
                 headerTitleStyle: { fontWeight: '600' },
                 headerBackButtonDisplayMode: 'minimal',
-                contentStyle: { backgroundColor: colors.white },
+                contentStyle: { backgroundColor: colors.appBg },
                 animation: Platform.OS === 'android' ? 'slide_from_right' : 'default',
               }}>
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

@@ -2,16 +2,16 @@ import { Tabs } from 'expo-router';
 import { colors } from '@/lib/theme';
 import { useAuth } from '@/store/auth';
 
-const blackHeader = {
+const lightHeader = {
   headerShown: true,
-  headerStyle: { backgroundColor: colors.black },
-  headerTintColor: colors.white,
+  headerStyle: { backgroundColor: colors.headerBg },
+  headerTintColor: colors.gray900,
   headerTitleStyle: { fontWeight: '600' as const },
   headerShadowVisible: false,
 };
 
 export default function TabsLayout() {
-  // Новий дизайн кабінету (без шапки) — лише для залогінених; гість бачить звичну чорну шапку.
+  // Новий дизайн кабінету (без шапки) — лише для залогінених; гість бачить звичну шапку.
   const loggedIn = useAuth((s) => !!s.token);
 
   return (
@@ -20,9 +20,9 @@ export default function TabsLayout() {
     <Tabs tabBar={() => null} screenOptions={{ headerShown: false }}>
       <Tabs.Screen name="index" options={{ title: 'Accueil' }} />
       <Tabs.Screen name="catalog" options={{ title: 'Catalogue' }} />
-      <Tabs.Screen name="garage" options={{ title: 'Mon garage', ...blackHeader }} />
+      <Tabs.Screen name="garage" options={{ title: 'Mon garage', ...lightHeader }} />
       <Tabs.Screen name="cart" options={{ title: 'Panier' }} />
-      <Tabs.Screen name="account" options={{ title: 'Mon compte', ...(loggedIn ? {} : { headerTitle: 'Mon compte', ...blackHeader }) }} />
+      <Tabs.Screen name="account" options={{ title: 'Mon compte', ...(loggedIn ? {} : { headerTitle: 'Mon compte', ...lightHeader }) }} />
     </Tabs>
   );
 }

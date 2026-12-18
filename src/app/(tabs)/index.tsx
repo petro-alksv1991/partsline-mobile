@@ -32,7 +32,7 @@ export default function Home() {
   const { onScroll, searchVisible } = useCollapsibleSearch();
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.white }}>
+    <View style={{ flex: 1, backgroundColor: colors.appBg }}>
       <TopBar showVehicle={false} searchVisible={searchVisible} />
       <Animated.ScrollView
         onScroll={onScroll}

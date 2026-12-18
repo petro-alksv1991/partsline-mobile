@@ -171,7 +171,7 @@ const INDICATOR_W = 28;
 
 const styles = StyleSheet.create({
   bar: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.tabBarBg,
     borderTopLeftRadius: 22,
     borderTopRightRadius: 22,
     paddingTop: 8,
@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     backgroundColor: colors.brandRed,
     borderWidth: 2,
-    borderColor: colors.white,
+    borderColor: colors.tabBarBg,
     alignItems: 'center',
     justifyContent: 'center',
   },

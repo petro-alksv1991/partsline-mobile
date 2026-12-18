@@ -22,7 +22,7 @@ export default function Catalog() {
   });
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.white }}>
+    <View style={{ flex: 1, backgroundColor: colors.appBg }}>
       <TopBar searchVisible={searchVisible} />
       {q.isLoading ? (
         <Loading />

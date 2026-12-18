@@ -20,7 +20,7 @@ export default function CartScreen() {
   const delivery = config.data?.deliveryPrice ?? 0;
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.gray50 }}>
+    <View style={{ flex: 1, backgroundColor: colors.appBg }}>
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <Text style={styles.h1}>Panier</Text>
         {items.length ? (

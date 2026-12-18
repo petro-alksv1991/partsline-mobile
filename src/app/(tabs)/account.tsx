@@ -1,8 +1,6 @@
-import { useCallback } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { router, useFocusEffect, type Href } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { Image } from 'expo-image';
-import { setStatusBarStyle } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -46,15 +44,6 @@ export default function Account() {
   const qc = useQueryClient();
   const insets = useSafeAreaInsets();
 
-  // Нова біла шапка (лише для залогінених) — потрібен темний статус-бар.
-  useFocusEffect(
-    useCallback(() => {
-      if (!token) return;
-      setStatusBarStyle('dark');
-      return () => setStatusBarStyle('light');
-    }, [token]),
-  );
-
   async function logout() {
     // Обидва запити захоплюють Bearer-токен синхронно, до signOutLocal().
     void unregisterPush();
@@ -65,7 +54,7 @@ export default function Account() {
 
   if (!token) {
     return (
-      <ScrollView style={{ flex: 1, backgroundColor: colors.gray50 }} contentContainerStyle={{ padding: 16, gap: 16 }}>
+      <ScrollView style={{ flex: 1, backgroundColor: colors.appBg }} contentContainerStyle={{ padding: 16, gap: 16 }}>
         <View style={styles.guest}>
           <View style={[styles.avatar, { backgroundColor: colors.black }]}>
             <UserIcon size={28} color={colors.white} />
@@ -161,7 +150,7 @@ const cardShadow = {
 };
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#f4f4f5' },
+  screen: { flex: 1, backgroundColor: colors.appBg },
   hero: { width: '100%', aspectRatio: 726 / 215 },
   body: { paddingHorizontal: 16, gap: 18, marginTop: -14 },
   card: { backgroundColor: colors.white, borderRadius: 18, overflow: 'hidden', ...cardShadow },

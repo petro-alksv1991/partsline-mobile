@@ -48,7 +48,7 @@ function GarageContent() {
   if (q.error) return <ErrorView message={(q.error as Error).message || 'Erreur serveur'} onRetry={q.refetch} />;
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.gray50 }}>
+    <View style={{ flex: 1, backgroundColor: colors.appBg }}>
       <ScrollView
         contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 24 }}
         refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} />}>

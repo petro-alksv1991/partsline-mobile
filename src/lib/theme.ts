@@ -4,6 +4,8 @@ export const colors = {
   headerBorder: '#1f2937', // gray-800
   headerBg: '#d6dae3', // світлий сіро-блакитний фон шапки TopBar
   headerBgBorder: '#c3c8d2',
+  appBg: '#f5f7fb', // фон екранів у всьому додатку
+  tabBarBg: '#eef1f8', // фон нижньої панелі вкладок
   brandRed: '#c40202',
   brandDark: '#1f1f1e',
   orange: '#FF6B00',
