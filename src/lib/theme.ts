@@ -2,6 +2,8 @@
 export const colors = {
   black: '#000000',
   headerBorder: '#1f2937', // gray-800
+  headerBg: '#d6dae3', // світлий сіро-блакитний фон шапки TopBar
+  headerBgBorder: '#c3c8d2',
   brandRed: '#c40202',
   brandDark: '#1f1f1e',
   orange: '#FF6B00',

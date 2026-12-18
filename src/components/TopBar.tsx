@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
@@ -9,7 +10,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { setStatusBarStyle } from 'expo-status-bar';
 import { Car, ChevronRight, Search } from 'lucide-react-native';
 import { colors, radius } from '@/lib/theme';
 import { useVehicle } from '@/store/vehicle';
@@ -48,7 +50,7 @@ export function useCollapsibleSearch() {
   return { onScroll, searchVisible };
 }
 
-/** Чорна шапка сайту: логотип по центру + рядок пошуку (ховається при прокрутці, якщо передано searchVisible). */
+/** Світла шапка сайту: логотип по центру + рядок пошуку (ховається при прокрутці, якщо передано searchVisible). */
 export function TopBar({
   showSearch = true,
   showVehicle = true,
@@ -61,6 +63,14 @@ export function TopBar({
   const insets = useSafeAreaInsets();
   const vehicle = useVehicle((s) => s.selectedVehicle);
 
+  // Шапка світла — на час показу екрана потрібен темний статус-бар.
+  useFocusEffect(
+    useCallback(() => {
+      setStatusBarStyle('dark');
+      return () => setStatusBarStyle('light');
+    }, []),
+  );
+
   const searchStyle = useAnimatedStyle(() => {
     const p = searchVisible ? searchVisible.value : 1;
     return {
@@ -72,7 +82,7 @@ export function TopBar({
   return (
     <View style={[styles.bar, { paddingTop: insets.top + 8 }]}>
       <Pressable style={styles.logoWrap} onPress={() => router.navigate('/')} accessibilityLabel="PartsLine">
-        <Image source={require('@/assets/images/logo.png')} style={styles.logo} contentFit="contain" />
+        <Image source={require('@/assets/images/logo-dark.png')} style={styles.logo} contentFit="contain" />
       </Pressable>
       {showSearch ? (
         <Animated.View style={[styles.searchWrap, searchStyle]}>
@@ -96,7 +106,7 @@ export function TopBar({
 }
 
 const styles = StyleSheet.create({
-  bar: { backgroundColor: colors.black, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.headerBorder },
+  bar: { backgroundColor: colors.headerBg, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.headerBgBorder },
   logoWrap: { alignSelf: 'center' },
   logo: { width: 190, height: 37 },
   searchWrap: { overflow: 'hidden', justifyContent: 'flex-end' },
