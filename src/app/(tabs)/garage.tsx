@@ -20,7 +20,7 @@ import { colors, radius, shadow } from '@/lib/theme';
 import type { Maintenance } from '@/lib/types';
 import { Empty, ErrorView, Loading } from '@/components/ui';
 import { RequireAuth } from '@/components/RequireAuth';
-import { BrandLogo, Meta, RED, fmtDate, fmtKm, groupByCar, type CarGroup } from '@/components/garage';
+import { CarPhoto, Meta, RED, fmtDate, fmtKm, groupByCar, type CarGroup } from '@/components/garage';
 
 type Icon = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
 
@@ -135,7 +135,7 @@ function VehicleCard({ g, onPress }: { g: CarGroup; onPress: () => void }) {
   return (
     <Pressable style={({ pressed }) => [styles.car, pressed && { opacity: 0.9 }]} onPress={onPress}>
       <View style={styles.corner} />
-      <BrandLogo brand={g.carBrand} />
+      <CarPhoto uri={g.carImage} label={g.carBrand ?? g.carNumber} />
       <View style={{ flex: 1, gap: 5 }}>
         <Text style={styles.carBrand} numberOfLines={1}>{(g.carBrand || 'Mon véhicule').toUpperCase()}</Text>
         <Text style={styles.plate}>{g.carNumber.toUpperCase()}</Text>

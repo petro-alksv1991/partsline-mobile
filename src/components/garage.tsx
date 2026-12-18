@@ -1,9 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
-import { CalendarDays, CarFront, Check, ChevronDown, ChevronUp, Gauge } from 'lucide-react-native';
+import { CalendarDays, Check, ChevronDown, ChevronUp, Gauge } from 'lucide-react-native';
 import { imageSource } from '@/lib/config';
-import { vehicleBrandLogoUrl } from '@/lib/product';
 import { colors, radius, shadow } from '@/lib/theme';
 import type { Maintenance } from '@/lib/types';
 import { ImageViewer } from '@/components/Gallery';
@@ -12,7 +11,7 @@ export const RED = '#e30613';
 
 type Cat = Maintenance['works'][number]['categories'][number];
 export type CatNode = { id: number; name: string; imageUrl: string | null };
-export type CarGroup = { key: string; carNumber: string; carBrand: string | null; maintenances: Maintenance[] };
+export type CarGroup = { key: string; carNumber: string; carBrand: string | null; carImage: string | null; maintenances: Maintenance[] };
 
 const lines = (d: string) => d.split('\n').map((l) => l.trim()).filter(Boolean);
 const isPartLine = (l: string) => /^(référence|reference|garantie|ref\.?)\s*:/i.test(l);
@@ -46,24 +45,29 @@ export function groupByCar(ms: Maintenance[]): CarGroup[] {
   for (const m of ms) {
     const key = carKey(m.carNumber);
     const g = map.get(key);
-    if (g) { g.maintenances.push(m); if (!g.carBrand && m.carBrand) g.carBrand = m.carBrand; }
-    else map.set(key, { key, carNumber: m.carNumber, carBrand: m.carBrand, maintenances: [m] });
+    const image = m.carImages?.[0] ?? null;
+    if (g) {
+      g.maintenances.push(m);
+      if (!g.carBrand && m.carBrand) g.carBrand = m.carBrand;
+      if (!g.carImage && image) g.carImage = image;
+    } else map.set(key, { key, carNumber: m.carNumber, carBrand: m.carBrand, carImage: image, maintenances: [m] });
   }
   return [...map.values()].map((g) => ({ ...g, maintenances: [...g.maintenances].sort((a, b) => +new Date(b.performedAt) - +new Date(a.performedAt)) }));
 }
 
-/** Логотип марки авто; якщо марка невідома або логотип не завантажився — іконка авто. */
-export function BrandLogo({ brand }: { brand: string | null }) {
-  const src = vehicleBrandLogoUrl(brand);
+/** Фото авто з бекенду; якщо фото немає або воно не завантажилось — нічого не показуємо. */
+export function CarPhoto({ uri, label }: { uri: string | null; label?: string }) {
   const [failed, setFailed] = useState(false);
+  const source = imageSource(uri, 112);
+  if (!source || failed) return null;
   return (
-    <View style={styles.logoBox}>
-      {src && !failed ? (
-        <Image source={{ uri: src }} style={styles.logo} contentFit="contain" onError={() => setFailed(true)} accessibilityLabel={brand ?? undefined} />
-      ) : (
-        <CarFront size={30} color={colors.gray400} strokeWidth={1.6} />
-      )}
-    </View>
+    <Image
+      source={source}
+      style={styles.carPhoto}
+      contentFit="contain"
+      onError={() => setFailed(true)}
+      accessibilityLabel={label}
+    />
   );
 }
 
@@ -198,8 +202,8 @@ function CheckDot({ size }: { size: number }) {
 const GREEN = '#22a447';
 
 const styles = StyleSheet.create({
-  logoBox: { width: 64, height: 64, marginLeft: 8, borderRadius: 32, backgroundColor: colors.gray50, alignItems: 'center', justifyContent: 'center' },
-  logo: { width: 44, height: 44 },
+  /** Широке фото авто без фону, як на макеті «Mes véhicules». */
+  carPhoto: { width: 112, height: 64, marginLeft: 4, borderRadius: radius.md },
   card: { backgroundColor: colors.white, borderRadius: radius['2xl'], borderWidth: 1.5, borderColor: 'transparent', padding: 16, ...shadow.card },
   cardOpen: { borderColor: RED },
   headRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },

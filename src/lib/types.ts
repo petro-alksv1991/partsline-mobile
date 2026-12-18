@@ -152,6 +152,8 @@ export type Maintenance = {
   mileage: number;
   carNumber: string;
   carBrand: string | null;
+  /** Зображення авто з досьє (бекенд). */
+  carImages?: string[];
   works: {
     id: number;
     description: string;

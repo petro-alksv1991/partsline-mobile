@@ -10,7 +10,7 @@ import { colors, radius, shadow } from '@/lib/theme';
 import type { Maintenance } from '@/lib/types';
 import { Empty, ErrorView, Loading } from '@/components/ui';
 import { RequireAuth } from '@/components/RequireAuth';
-import { BrandLogo, MaintenanceCard, RED, carKey, groupByCar } from '@/components/garage';
+import { CarPhoto, MaintenanceCard, RED, carKey, groupByCar } from '@/components/garage';
 
 export default function CarWorksScreen() {
   return (
@@ -47,7 +47,7 @@ function CarWorks() {
       refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} />}>
       <View style={styles.car}>
         <View style={styles.corner} />
-        <BrandLogo brand={group.carBrand} />
+        <CarPhoto uri={group.carImage} label={group.carBrand ?? group.carNumber} />
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={styles.carBrand} numberOfLines={1}>{(group.carBrand || 'Mon véhicule').toUpperCase()}</Text>
           <Text style={styles.plate}>{group.carNumber.toUpperCase()}</Text>
