@@ -13,7 +13,6 @@ import { BannerCarousel } from '@/components/BannerCarousel';
 import { CategoryShortcuts } from '@/components/CategoryShortcuts';
 import { VehicleSearchPanel } from '@/components/VehicleSearch';
 import { VehicleInfoCard } from '@/components/VehicleInfoCard';
-import { InfoLinks } from '@/components/InfoLinks';
 import { ErrorView, Loading } from '@/components/ui';
 
 const BRANDS = [
@@ -30,7 +29,6 @@ const BRANDS = [
 export default function Home() {
   const vehicle = useVehicle((s) => s.selectedVehicle);
   const home = useQuery(homeQuery);
-  const contact = home.data?.contact;
   const { onScroll, searchVisible } = useCollapsibleSearch();
 
   return (
@@ -92,17 +90,6 @@ export default function Home() {
             ))}
           </View>
         </View>
-
-        <View style={styles.question}>
-          <Text style={{ color: colors.gray600, fontSize: 14 }}>
-            UNE QUESTION ? Contactez-nous au :{' '}
-            <Text style={{ fontWeight: '600', color: colors.gray900 }}>{contact?.phone ?? ''}</Text> du lundi au vendredi de 8h à 20h
-          </Text>
-        </View>
-        <InfoLinks />
-        <View style={styles.footerBar}>
-          <Text style={{ color: colors.white, fontSize: 13 }}>© PARTSLINE</Text>
-        </View>
       </Animated.ScrollView>
     </View>
   );
@@ -137,6 +124,4 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   brandLogo: { width: '100%', height: 56 },
-  question: { borderTopWidth: 1, borderTopColor: colors.gray200, backgroundColor: colors.gray50, padding: 16 },
-  footerBar: { backgroundColor: colors.blue700, padding: 14 },
 });
