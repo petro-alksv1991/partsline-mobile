@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
   type SharedValue,
@@ -18,6 +19,13 @@ import { commonMessages } from '@/i18n/messages/common';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
 const SEARCH_HEIGHT = 42;
+const BAR_PADDING = 16;
+const LOGO_MAX_WIDTH = 190;
+const LOGO_ASPECT = 190 / 37;
+/** Мінімальний відступ між логотипом і кнопкою мови. */
+const LOGO_LANG_GAP = 10;
+/** Орієнтовна ширина кнопки мови до першого вимірювання (onLayout). */
+const LANG_WIDTH_ESTIMATE = 76;
 const SEARCH_GAP = 10;
 /** Скільки пікселів треба прокрутити в один бік, щоб пошук сховався/з'явився. */
 const SCROLL_THRESHOLD = 6;
@@ -64,6 +72,14 @@ export function TopBar({
   const insets = useSafeAreaInsets();
   const t = useT(commonMessages);
   const vehicle = useVehicle((s) => s.selectedVehicle);
+  const { width: screenWidth } = useWindowDimensions();
+  const [langWidth, setLangWidth] = useState(LANG_WIDTH_ESTIMATE);
+
+  // Логотип лишається точно по центру, тому з обох боків резервуємо місце під кнопку мови.
+  const logoWidth = Math.min(
+    LOGO_MAX_WIDTH,
+    Math.max(0, screenWidth - BAR_PADDING * 2 - (langWidth + LOGO_LANG_GAP) * 2),
+  );
 
   const searchStyle = useAnimatedStyle(() => {
     const p = searchVisible ? searchVisible.value : 1;
@@ -77,9 +93,13 @@ export function TopBar({
     <View style={[styles.bar, { paddingTop: insets.top + 8 }]}>
       <View style={styles.logoRow}>
         <Pressable style={styles.logoWrap} onPress={() => router.navigate('/')} accessibilityLabel="PartsLine">
-          <Image source={require('@/assets/images/logo-dark.png')} style={styles.logo} contentFit="contain" />
+          <Image
+            source={require('@/assets/images/logo-dark.png')}
+            style={{ width: logoWidth, height: logoWidth / LOGO_ASPECT }}
+            contentFit="contain"
+          />
         </Pressable>
-        <View style={styles.lang}>
+        <View style={styles.lang} onLayout={(e) => setLangWidth(e.nativeEvent.layout.width)}>
           <LanguageSwitcher />
         </View>
       </View>
@@ -105,11 +125,10 @@ export function TopBar({
 }
 
 const styles = StyleSheet.create({
-  bar: { backgroundColor: colors.headerBg, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.headerBgBorder },
-  logoRow: { alignItems: 'center', justifyContent: 'center' },
+  bar: { backgroundColor: colors.headerBg, paddingHorizontal: BAR_PADDING, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.headerBgBorder },
+  logoRow: { alignItems: 'center', justifyContent: 'center', minHeight: 32 },
   logoWrap: { alignSelf: 'center' },
   lang: { position: 'absolute', right: 0, top: 0, bottom: 0, justifyContent: 'center' },
-  logo: { width: 190, height: 37 },
   searchWrap: { overflow: 'hidden', justifyContent: 'flex-end' },
   search: {
     flexDirection: 'row',
