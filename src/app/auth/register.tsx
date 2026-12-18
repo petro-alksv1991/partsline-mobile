@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { MailCheck } from 'lucide-react-native';
 import { api } from '@/lib/api';
 import { colors } from '@/lib/theme';
-import { Button, Input, Notice } from '@/components/ui';
+import { Button, Input, Notice, PasswordInput } from '@/components/ui';
 import { AuthScreen } from '@/components/AuthScreen';
 
 type Errors = { email?: string; password?: string; phone?: string };
@@ -78,7 +78,7 @@ export default function Register() {
         </View>
       </View>
       <Input label="Téléphone" prefix="+33" placeholder="xxxxxxxxx" value={phone} onChangeText={(v) => setPhone(v.replace(/[^\d\s]/g, '').slice(0, 12))} error={errors.phone} keyboardType="phone-pad" maxLength={12} />
-      <Input label="Mot de passe" placeholder="Mot de passe" value={password} onChangeText={setPassword} error={errors.password} secureTextEntry autoComplete="new-password" textContentType="newPassword" />
+      <PasswordInput label="Mot de passe" placeholder="Mot de passe" value={password} onChangeText={setPassword} error={errors.password} autoComplete="new-password" textContentType="newPassword" />
       {error ? <Notice text={error} /> : null}
       <Button title={loading ? 'Inscription…' : "S'inscrire"} variant="black" loading={loading} onPress={submit} />
       <Pressable onPress={() => router.replace('/auth/login')}>

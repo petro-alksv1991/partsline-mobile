@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { Stack } from 'expo-router';
 import { api } from '@/lib/api';
 import { toast } from '@/store/toast';
-import { Button, Input, Notice } from '@/components/ui';
-import { FormScreen } from '@/components/FormScreen';
+import { KeyRound } from 'lucide-react-native';
+import { Notice, PasswordInput } from '@/components/ui';
+import { FormScreen, SaveButton } from '@/components/FormScreen';
 import { RequireAuth } from '@/components/RequireAuth';
 
 export default function PasswordScreen() {
@@ -34,11 +35,11 @@ export default function PasswordScreen() {
     <>
       <Stack.Screen options={{ title: 'Mot de passe' }} />
       <RequireAuth>
-        <FormScreen title="Mot de passe" subtitle="Choisissez un nouveau mot de passe">
-          <Input label="Mot de passe" value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" textContentType="newPassword" />
-          <Input label="Confirmation" value={confirm} onChangeText={setConfirm} secureTextEntry autoComplete="new-password" />
+        <FormScreen icon={KeyRound} title="Mot de passe">
+          <PasswordInput label="Mot de passe" value={password} onChangeText={setPassword} autoComplete="new-password" textContentType="newPassword" />
+          <PasswordInput label="Confirmation" value={confirm} onChangeText={setConfirm} autoComplete="new-password" />
           {error ? <Notice text={error} /> : null}
-          <Button title="Enregistrer" variant="black" loading={busy} onPress={save} />
+          <SaveButton loading={busy} onPress={save} />
         </FormScreen>
       </RequireAuth>
     </>

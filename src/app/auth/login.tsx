@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '@/lib/api';
 import { colors } from '@/lib/theme';
 import { useAuth, type User } from '@/store/auth';
-import { Button, Input, Notice } from '@/components/ui';
+import { Button, Input, Notice, PasswordInput } from '@/components/ui';
 import { AuthScreen } from '@/components/AuthScreen';
 
 export default function Login() {
@@ -48,7 +48,7 @@ export default function Login() {
   return (
     <AuthScreen title="Connexion">
       <Input label="E-mail" placeholder="email@example.com" value={email} onChangeText={setEmail} error={errors.email} keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
-      <Input label="Mot de passe" placeholder="Mot de passe" value={password} onChangeText={setPassword} error={errors.password} secureTextEntry autoComplete="current-password" textContentType="password" onSubmitEditing={submit} />
+      <PasswordInput label="Mot de passe" placeholder="Mot de passe" value={password} onChangeText={setPassword} error={errors.password} autoComplete="current-password" textContentType="password" onSubmitEditing={submit} />
       <Pressable onPress={() => router.push('/auth/forgot')}>
         <Text style={{ color: colors.blue600 }}>Mot de passe oublié ?</Text>
       </Pressable>

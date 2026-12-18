@@ -5,8 +5,9 @@ import { api } from '@/lib/api';
 import type { Address } from '@/lib/types';
 import { useAuth, type User } from '@/store/auth';
 import { toast } from '@/store/toast';
-import { Button, ErrorView, Input, Loading, Notice } from '@/components/ui';
-import { FormScreen } from '@/components/FormScreen';
+import { UserRound } from 'lucide-react-native';
+import { ErrorView, Input, Loading, Notice } from '@/components/ui';
+import { FormScreen, SaveButton } from '@/components/FormScreen';
 import { RequireAuth } from '@/components/RequireAuth';
 
 type Me = { user: User; address: Address | null };
@@ -70,7 +71,7 @@ function ProfileForm() {
   }
 
   return (
-    <FormScreen title="Mes informations">
+    <FormScreen icon={UserRound} title="Mes informations">
       <Input label="Adresse de messagerie *" placeholder="exemple@domaine.fr" value={f.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" />
       <Input label="Téléphone" prefix="+33" placeholder="xxxxxxxxx" value={f.phone} onChangeText={(v) => set('phone')(v.replace(/[^\d\s]/g, ''))} keyboardType="phone-pad" maxLength={12} />
       <Input label="Prénom du titulaire" value={f.firstName} onChangeText={set('firstName')} />
@@ -78,7 +79,7 @@ function ProfileForm() {
       <Input label="Nom de la compagnie" placeholder="AUTO CLUB FR" value={f.companyName} onChangeText={set('companyName')} />
       <Input label="N° TVA intracommunautaire" placeholder="FR75928902188" value={f.vatNumber} onChangeText={set('vatNumber')} autoCapitalize="characters" />
       {error ? <Notice text={error} /> : null}
-      <Button title="Enregistrer" variant="black" loading={busy} onPress={save} />
+      <SaveButton loading={busy} onPress={save} />
     </FormScreen>
   );
 }

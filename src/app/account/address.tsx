@@ -5,8 +5,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import type { Address } from '@/lib/types';
 import { toast } from '@/store/toast';
-import { Button, ErrorView, Input, Loading, Notice } from '@/components/ui';
-import { FormScreen } from '@/components/FormScreen';
+import { MapPin } from 'lucide-react-native';
+import { ErrorView, Input, Loading, Notice } from '@/components/ui';
+import { FormScreen, SaveButton } from '@/components/FormScreen';
 import { RequireAuth } from '@/components/RequireAuth';
 
 export default function AddressScreen() {
@@ -52,7 +53,7 @@ function AddressForm() {
   }
 
   return (
-    <FormScreen title="Adresse">
+    <FormScreen icon={MapPin} title="Mon adresse">
       <Input label="Pays" placeholder="France" value={f.country} onChangeText={set('country')} />
       <Input label="Rue" placeholder="Rue Gay-Lussac" value={f.street} onChangeText={set('street')} />
       <View style={{ flexDirection: 'row', gap: 12 }}>
@@ -65,7 +66,7 @@ function AddressForm() {
       </View>
       <Input label="Ville" placeholder="Gonesse" value={f.city} onChangeText={set('city')} />
       {error ? <Notice text={error} /> : null}
-      <Button title="Enregistrer" variant="black" loading={busy} onPress={save} />
+      <SaveButton loading={busy} onPress={save} />
     </FormScreen>
   );
 }

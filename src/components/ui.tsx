@@ -1,5 +1,5 @@
 import type React from 'react';
-import type { ReactNode, Ref } from 'react';
+import { useState, type ReactNode, type Ref } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -13,6 +13,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
+import { Eye, EyeOff } from 'lucide-react-native';
 import { colors, radius } from '@/lib/theme';
 
 type Variant = 'orange' | 'black' | 'outline' | 'outlineOrange' | 'ghost' | 'danger' | 'blue' | 'brand';
@@ -96,7 +97,7 @@ export function Button({
   );
 }
 
-export function Input({ label, error, prefix, style, ref, ...props }: TextInputProps & { label?: string; error?: string | null; prefix?: string; ref?: Ref<React.ComponentRef<typeof TextInput>> }) {
+export function Input({ label, error, prefix, suffix, style, ref, ...props }: TextInputProps & { label?: string; error?: string | null; prefix?: string; suffix?: ReactNode; ref?: Ref<React.ComponentRef<typeof TextInput>> }) {
     return (
       <View style={{ gap: 6 }}>
         {label ? <Text style={styles.label}>{label}</Text> : null}
@@ -108,10 +109,35 @@ export function Input({ label, error, prefix, style, ref, ...props }: TextInputP
             style={[styles.input, style]}
             {...props}
           />
+          {suffix}
         </View>
         {error ? <Text style={styles.error}>{error}</Text> : null}
       </View>
     );
+}
+
+/** Поле пароля з кнопкою «око» для показу/приховування введеного пароля. */
+export function PasswordInput(props: Omit<React.ComponentProps<typeof Input>, 'secureTextEntry' | 'suffix'>) {
+  const [visible, setVisible] = useState(false);
+  const I = visible ? EyeOff : Eye;
+  return (
+    <Input
+      {...props}
+      secureTextEntry={!visible}
+      autoCapitalize="none"
+      autoCorrect={false}
+      suffix={
+        <Pressable
+          onPress={() => setVisible((v) => !v)}
+          hitSlop={8}
+          style={styles.eye}
+          accessibilityRole="button"
+          accessibilityLabel={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}>
+          <I size={20} color={colors.gray500} />
+        </Pressable>
+      }
+    />
+  );
 }
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
@@ -208,6 +234,7 @@ export const styles = StyleSheet.create({
     minHeight: 46,
   },
   prefix: { paddingLeft: 12, fontSize: 16, color: colors.gray700 },
+  eye: { paddingHorizontal: 12, alignSelf: 'stretch', justifyContent: 'center' },
   input: { flex: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, color: colors.gray900 },
   error: { color: colors.red600, fontSize: 13 },
   card: { borderWidth: 1, borderColor: colors.gray200, borderRadius: radius['2xl'], backgroundColor: colors.white, padding: 16 },
