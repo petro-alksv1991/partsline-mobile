@@ -5,6 +5,7 @@ import { Car, House, LayoutGrid, ShoppingCart, User, type LucideIcon } from 'luc
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
+import { useUnreadMessages } from '@/lib/messages';
 import { colors } from '@/lib/theme';
 import { useAuth } from '@/store/auth';
 import { cartCount, useCart } from '@/store/cart';
@@ -38,6 +39,7 @@ export function AppTabBar() {
   const segments = useSegments() as string[];
   const count = useCart((s) => cartCount(s.items));
   const loggedIn = useAuth((s) => !!s.token);
+  const unread = useUnreadMessages();
   // «Мій гараж» має сенс лише для залогіненого користувача.
   const tabs = loggedIn ? TABS : TABS.filter((t) => t.name !== 'garage');
   const [active, setActive] = useState<TabName>('index');
@@ -67,13 +69,19 @@ export function AppTabBar() {
             key={tab.name}
             tab={tab}
             focused={tab.name === active}
-            badge={tab.name === 'cart' && count > 0 ? (count > 99 ? '99+' : String(count)) : null}
+            badge={tab.name === 'cart' ? badgeText(count, 99) : tab.name === 'garage' ? badgeText(unread, 9) : null}
             onPress={() => open(tab)}
           />
         ))}
       </View>
     </View>
   );
+}
+
+/** Текст бейджа: null для нуля, «9+» / «99+» понад ліміт. */
+function badgeText(n: number, max: number) {
+  if (n <= 0) return null;
+  return n > max ? `${max}+` : String(n);
 }
 
 const SPRING = { damping: 18, stiffness: 220, mass: 0.6 };
