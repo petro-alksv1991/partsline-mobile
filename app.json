@@ -78,6 +78,7 @@
           "color": "#000000"
         }
       ],
+      "./plugins/with-stripe-tapandpay-exclude",
       [
         "expo-build-properties",
         {
