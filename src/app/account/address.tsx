@@ -53,7 +53,7 @@ function AddressForm() {
   }
 
   return (
-    <FormScreen icon={MapPin} title="Mon adresse">
+    <FormScreen icon={MapPin} title="Adresse">
       <Input label="Pays" placeholder="France" value={f.country} onChangeText={set('country')} />
       <Input label="Rue" placeholder="Rue Gay-Lussac" value={f.street} onChangeText={set('street')} />
       <View style={{ flexDirection: 'row', gap: 12 }}>

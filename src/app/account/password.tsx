@@ -35,7 +35,7 @@ export default function PasswordScreen() {
     <>
       <Stack.Screen options={{ title: 'Mot de passe' }} />
       <RequireAuth>
-        <FormScreen icon={KeyRound} title="Mot de passe">
+        <FormScreen icon={KeyRound} title="Mot de passe" subtitle="Choisissez un nouveau mot de passe">
           <PasswordInput label="Mot de passe" value={password} onChangeText={setPassword} autoComplete="new-password" textContentType="newPassword" />
           <PasswordInput label="Confirmation" value={confirm} onChangeText={setConfirm} autoComplete="new-password" />
           {error ? <Notice text={error} /> : null}

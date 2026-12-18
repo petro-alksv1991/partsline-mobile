@@ -7,47 +7,21 @@ import { Button } from '@/components/ui';
 type Icon = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
 
 /**
- * Екран-форма в стилі «Mon garage»: біла hero-картка з червоною іконкою,
- * і форма в картці з червоним кутом.
- * Останнє слово заголовка підсвічується червоним («Mon <garage>»).
+ * Екран-форма: одна біла картка із заголовком (червона іконка + назва),
+ * необов'язковим підписом, полями та червоною кнопкою збереження.
  */
-export function FormScreen({
-  icon: I,
-  title,
-  children,
-}: {
-  icon?: Icon;
-  title?: string;
-  children: ReactNode;
-}) {
-  const words = (title ?? '').trim().split(' ');
-  const last = words.pop();
-  const head = words.join(' ');
-
+export function FormScreen({ icon: I, title, subtitle, children }: { icon?: Icon; title?: string; subtitle?: string; children: ReactNode }) {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.appBg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
-        {title ? (
-          <View style={styles.hero}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              {I ? (
-                <View style={styles.iconCircle}>
-                  <I size={26} color={RED} strokeWidth={2.2} />
-                </View>
-              ) : null}
-              <View style={{ flex: 1 }}>
-                <Text style={styles.heroTitle}>
-                  {head ? `${head} ` : null}
-                  <Text style={{ color: RED }}>{last}</Text>
-                </Text>
-                <View style={[styles.underline, { width: 34, marginTop: 2 }]} />
-              </View>
-            </View>
-          </View>
-        ) : null}
-
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
         <View style={styles.card}>
-          <View style={styles.corner} />
+          {title ? (
+            <View style={styles.head}>
+              {I ? <I size={26} color={RED} strokeWidth={1.9} /> : null}
+              <Text style={styles.title}>{title}</Text>
+            </View>
+          ) : null}
+          {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
           {children}
         </View>
       </ScrollView>
@@ -63,16 +37,14 @@ export function SaveButton({ loading, onPress, title = 'Enregistrer' }: { loadin
       variant="brand"
       loading={loading}
       onPress={onPress}
-      style={{ backgroundColor: RED, borderColor: RED, marginTop: 4 }}
+      style={{ backgroundColor: RED, borderColor: RED, marginTop: 6, height: 50 }}
     />
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { backgroundColor: colors.white, borderRadius: radius['2xl'], padding: 16, gap: 10, ...shadow.card },
-  iconCircle: { width: 52, height: 52, borderRadius: 26, backgroundColor: '#fff1f3', alignItems: 'center', justifyContent: 'center' },
-  heroTitle: { fontSize: 26, fontWeight: '800', color: colors.gray900, letterSpacing: -0.5 },
-  underline: { width: 40, height: 4, borderRadius: 2, backgroundColor: RED, marginTop: 4 },
-  card: { backgroundColor: colors.white, borderRadius: radius['2xl'], padding: 16, paddingTop: 20, gap: 14, overflow: 'hidden', ...shadow.card },
-  corner: { position: 'absolute', top: -26, left: -26, width: 52, height: 52, backgroundColor: RED, transform: [{ rotate: '45deg' }] },
+  card: { backgroundColor: colors.white, borderRadius: radius['2xl'], padding: 16, paddingTop: 18, gap: 14, ...shadow.card },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 2 },
+  title: { flex: 1, fontSize: 21, fontWeight: '700', color: colors.gray900 },
+  subtitle: { fontSize: 14, color: colors.gray600, marginTop: -4 },
 });
