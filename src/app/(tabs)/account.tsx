@@ -22,10 +22,9 @@ import {
 import type { ComponentType, ReactNode } from 'react';
 import { api } from '@/lib/api';
 import { unregisterPush } from '@/lib/push';
-import { colors, radius, shadow } from '@/lib/theme';
+import { colors, radius } from '@/lib/theme';
 import { useAuth } from '@/store/auth';
 import { Button } from '@/components/ui';
-import { InfoLinks } from '@/components/InfoLinks';
 
 type Icon = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
 
@@ -54,19 +53,37 @@ export default function Account() {
 
   if (!token) {
     return (
-      <ScrollView style={{ flex: 1, backgroundColor: colors.appBg }} contentContainerStyle={{ padding: 16, gap: 16 }}>
-        <View style={styles.guest}>
-          <View style={[styles.avatar, { backgroundColor: colors.black }]}>
-            <UserIcon size={28} color={colors.white} />
-          </View>
-          <Text style={{ fontSize: 20, fontWeight: '700' }}>Compte</Text>
-          <Text style={{ color: colors.gray600, textAlign: 'center' }}>
-            Connectez-vous pour suivre vos commandes, vos rendez-vous et l&apos;historique d&apos;entretien de votre véhicule.
-          </Text>
-          <Button title="Se connecter" variant="black" onPress={() => router.push('/auth/login')} style={{ alignSelf: 'stretch' }} />
-          <Button title="S'inscrire" variant="outline" icon={<UserPlus size={18} color={colors.gray900} />} onPress={() => router.push('/auth/register')} style={{ alignSelf: 'stretch' }} />
+      <ScrollView style={styles.screen} contentContainerStyle={{ paddingBottom: 24 }}>
+        <View style={{ paddingTop: insets.top, backgroundColor: colors.white }}>
+          <Image source={hero} style={styles.hero} contentFit="cover" />
         </View>
-        <InfoLinks />
+
+        <View style={styles.body}>
+          <View style={[styles.card, styles.guest]}>
+            <View style={styles.avatar}>
+              <UserIcon size={30} color={colors.white} />
+            </View>
+            <Text style={styles.guestTitle}>Compte</Text>
+            <Text style={styles.guestText}>
+              Connectez-vous pour suivre vos commandes, vos rendez-vous et l&apos;historique d&apos;entretien de votre véhicule.
+            </Text>
+            <Button title="Se connecter" variant="brand" onPress={() => router.push('/auth/login')} style={{ alignSelf: 'stretch' }} />
+            <Button
+              title="S'inscrire"
+              variant="outline"
+              icon={<UserPlus size={18} color={colors.brandRed} />}
+              onPress={() => router.push('/auth/register')}
+              style={{ alignSelf: 'stretch', borderColor: colors.brandRed }}
+              textStyle={{ color: colors.brandRed }}
+            />
+          </View>
+
+          <View style={styles.card}>
+            {ABOUT.map((a, i) => (
+              <Item key={a.label} icon={a.icon} label={a.label} href={a.href} last={i === ABOUT.length - 1} />
+            ))}
+          </View>
+        </View>
       </ScrollView>
     );
   }
@@ -156,7 +173,9 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.white, borderRadius: 18, overflow: 'hidden', ...cardShadow },
   pressed: { opacity: 0.75 },
   profile: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, overflow: 'visible' },
-  guest: { backgroundColor: colors.white, borderRadius: radius.xl, padding: 20, alignItems: 'center', gap: 12, ...shadow.card },
+  guest: { padding: 20, alignItems: 'center', gap: 12 },
+  guestTitle: { fontSize: 22, fontWeight: '700', color: colors.gray900 },
+  guestText: { fontSize: 15, lineHeight: 21, color: colors.gray600, textAlign: 'center', marginBottom: 4 },
   avatar: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.brandRed, alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: colors.white, fontSize: 26, fontWeight: '700' },
   name: { fontSize: 18, fontWeight: '700', color: colors.gray900 },
