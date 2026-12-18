@@ -37,7 +37,7 @@ export default function CartScreen() {
       </View>
       {items.length === 0 ? (
         <View style={styles.empty}>
-          <ShoppingCart size={56} color={colors.gray300} />
+          <ShoppingCart size={56} color={colors.brandRed} />
           <Text style={{ fontSize: 16, color: colors.gray600 }}>Le panier est vide.</Text>
           <Button title="Accueil" variant="black" onPress={() => router.navigate('/')} style={{ alignSelf: 'stretch', marginHorizontal: 40 }} />
         </View>
