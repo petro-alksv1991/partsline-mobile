@@ -83,6 +83,7 @@ export function Meta({ icon, text, small }: { icon: ReactNode; text: string; sma
 }
 
 type WorkGroup = { parent: CatNode; children: CatNode[] };
+type Extra = { id: number; groupId: number | null; parts: string[]; inter: string[]; images: { url: string }[] };
 
 /** Групує категорії всіх робіт візиту за головною категорією, без дублікатів. */
 function visitGroups(m: Maintenance): WorkGroup[] {
@@ -106,14 +107,51 @@ export function MaintenanceCard({ m }: { m: Maintenance }) {
   const groups = visitGroups(m);
   const Chevron = open ? ChevronUp : ChevronDown;
 
-  // Примітки, матеріали й фото з описів робіт — під блоками категорій.
-  const extras = m.works
+  // Коментар і матеріали з опису кожної роботи — під її головною категорією
+  // (за першою категорією роботи). Роботи без категорій — окремо, після блоків категорій.
+  const extras: Extra[] = m.works
     .map((w) => {
       const parts = lines(w.description).filter(isPartLine);
       const inter = w.categories.length ? lines(w.description).filter((l) => !isPartLine(l)) : interventionLines(w.description);
-      return { id: w.id, parts, inter, images: w.images.map((url) => ({ url })) };
+      const first = w.categories[0];
+      const groupId = first ? (first.parent?.id ?? first.id) : null;
+      return { id: w.id, groupId, parts, inter, images: w.images.map((url) => ({ url })) };
     })
     .filter((e) => e.parts.length || e.inter.length || e.images.length);
+  const groupIds = new Set(groups.map((g) => g.parent.id));
+  const loose = extras.filter((e) => e.groupId == null || !groupIds.has(e.groupId));
+
+  const renderExtras = (list: Extra[]) => {
+    const comments = list.flatMap((e) => e.inter.map((l, i) => ({ key: `${e.id}-${i}`, text: l })));
+    const parts = list.flatMap((e) => e.parts.map((l, i) => ({ key: `${e.id}-${i}`, text: l })));
+    const images = list.flatMap((e) => e.images);
+    if (!comments.length && !parts.length && !images.length) return null;
+    return (
+      <View style={styles.extras}>
+        {comments.length ? (
+          <View style={styles.comment}>
+            <Text style={styles.commentLabel}>{t('mechanicComment')}</Text>
+            {comments.map((c) => <Text key={c.key} style={styles.note}>{c.text}</Text>)}
+          </View>
+        ) : null}
+        {parts.length || images.length ? (
+          <View style={styles.materials}>
+            <Text style={styles.commentLabel}>{t('materialsUsed')}</Text>
+            {parts.map((c) => <Text key={c.key} style={styles.material}>{c.text}</Text>)}
+            {images.length ? (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+                {images.map((img, i) => (
+                  <Pressable key={i} onPress={() => setViewer({ images, index: i })}>
+                    <Image source={imageSource(img.url, 72)} style={styles.photo} contentFit="cover" accessibilityLabel={t('materialPhoto')} />
+                  </Pressable>
+                ))}
+              </ScrollView>
+            ) : null}
+          </View>
+        ) : null}
+      </View>
+    );
+  };
 
   return (
     <View style={[styles.card, open && styles.cardOpen]}>
@@ -162,30 +200,12 @@ export function MaintenanceCard({ m }: { m: Maintenance }) {
                     ))}
                   </View>
                 </View>
+                {renderExtras(extras.filter((e) => e.groupId === g.parent.id))}
               </View>
             );
           })}
 
-          {extras.map((e) => (
-            <View key={e.id} style={{ gap: 8 }}>
-              {e.inter.map((l, i) => <Text key={`i${i}`} style={styles.note}>{l}</Text>)}
-              {e.parts.length || e.images.length ? (
-                <View style={styles.materials}>
-                  <Text style={styles.label}>{t('materialsUsed')}</Text>
-                  {e.parts.map((l, i) => <Text key={i} style={styles.material}>{l}</Text>)}
-                  {e.images.length ? (
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-                      {e.images.map((img, i) => (
-                        <Pressable key={i} onPress={() => setViewer({ images: e.images, index: i })}>
-                          <Image source={imageSource(img.url, 72)} style={styles.photo} contentFit="cover" accessibilityLabel={t('materialPhoto')} />
-                        </Pressable>
-                      ))}
-                    </ScrollView>
-                  ) : null}
-                </View>
-              ) : null}
-            </View>
-          ))}
+          {renderExtras(loose)}
         </View>
       ) : null}
       <ImageViewer images={viewer?.images ?? []} index={viewer?.index ?? null} onClose={() => setViewer(null)} />
@@ -219,10 +239,12 @@ const styles = StyleSheet.create({
   groupName: { flex: 1, fontSize: 17, fontWeight: '800', color: colors.gray900 },
   groupBody: { flexDirection: 'row', gap: 12, padding: 12 },
   groupImgBox: { width: '42%', aspectRatio: 4 / 3, borderRadius: radius.lg, backgroundColor: colors.white, overflow: 'hidden' },
-  label: { fontSize: 13, fontWeight: '500', color: colors.gray500 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   itemName: { flex: 1, fontSize: 14, lineHeight: 19, color: colors.gray900 },
-  note: { fontSize: 14, color: colors.gray700 },
+  note: { fontSize: 14, lineHeight: 20, color: colors.gray700 },
+  extras: { gap: 8, paddingHorizontal: 12, paddingBottom: 12 },
+  comment: { backgroundColor: colors.gray100, borderRadius: radius.lg, padding: 12, gap: 6 },
+  commentLabel: { fontSize: 15, fontWeight: '800', color: colors.gray900 },
   materials: { backgroundColor: colors.gray100, borderRadius: radius.lg, padding: 12, gap: 6 },
   material: { fontSize: 16, fontWeight: '800', color: colors.gray900 },
   photo: { width: 72, height: 72, borderRadius: radius.md, backgroundColor: colors.white },

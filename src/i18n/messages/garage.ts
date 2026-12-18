@@ -29,6 +29,7 @@ export const garageMessages = defineMessages(
     maintenanceHistorySub: 'Tous les entretiens réalisés',
     comingSoon: 'Bientôt disponible',
     materialsUsed: 'Matériaux utilisés',
+    mechanicComment: 'Commentaire du mécanicien',
     materialPhoto: 'Photo du matériel',
 
     // Запис на сервіс
@@ -194,6 +195,7 @@ export const garageMessages = defineMessages(
       maintenanceHistorySub: 'Усі виконані обслуговування',
       comingSoon: 'Незабаром',
       materialsUsed: 'Використані матеріали',
+      mechanicComment: 'Коментар майстра',
       materialPhoto: 'Фото матеріалу',
 
       stepServices: 'Послуги',
@@ -351,6 +353,7 @@ export const garageMessages = defineMessages(
       maintenanceHistorySub: 'Wszystkie wykonane przeglądy',
       comingSoon: 'Wkrótce dostępne',
       materialsUsed: 'Użyte materiały',
+      mechanicComment: 'Komentarz mechanika',
       materialPhoto: 'Zdjęcie materiału',
 
       stepServices: 'Usługi',
@@ -508,6 +511,7 @@ export const garageMessages = defineMessages(
       maintenanceHistorySub: 'Toate reviziile efectuate',
       comingSoon: 'În curând',
       materialsUsed: 'Materiale folosite',
+      mechanicComment: 'Comentariul mecanicului',
       materialPhoto: 'Fotografia materialului',
 
       stepServices: 'Servicii',
