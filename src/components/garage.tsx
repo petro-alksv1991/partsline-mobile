@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
-import { CalendarDays, CarFront, Check, ChevronDown, ChevronUp, CircleCheck, Gauge } from 'lucide-react-native';
+import { CalendarDays, CarFront, Check, ChevronDown, ChevronUp, Gauge } from 'lucide-react-native';
 import { imageSource } from '@/lib/config';
 import { vehicleBrandLogoUrl } from '@/lib/product';
 import { colors, radius, shadow } from '@/lib/theme';
@@ -9,8 +9,6 @@ import type { Maintenance } from '@/lib/types';
 import { ImageViewer } from '@/components/Gallery';
 
 export const RED = '#e30613';
-/** Назва СТО, що виконує обслуговування. */
-const GARAGE_NAME = 'AUTO CLUB FR';
 
 type Cat = Maintenance['works'][number]['categories'][number];
 export type CatNode = { id: number; name: string; imageUrl: string | null };
@@ -80,89 +78,119 @@ export function Meta({ icon, text, small }: { icon: ReactNode; text: string; sma
 
 type WorkGroup = { parent: CatNode; children: CatNode[] };
 
-/** Картка візиту: шапка з датою та пробігом і перелік робіт за категоріями (згортається). */
+/** Групує категорії всіх робіт візиту за головною категорією, без дублікатів. */
+function visitGroups(m: Maintenance): WorkGroup[] {
+  const map = new Map<number, WorkGroup>();
+  for (const g of groupCats(m.works.flatMap((w) => w.categories))) {
+    const cur = map.get(g.parent.id);
+    if (!cur) map.set(g.parent.id, { parent: g.parent, children: [...g.children] });
+    else for (const c of g.children) if (!cur.children.some((x) => x.id === c.id)) cur.children.push(c);
+  }
+  return [...map.values()];
+}
+
+/**
+ * Картка візиту. Згорнута — дата, пробіг і назви головних категорій (кожна з нового рядка).
+ * Розгорнута — блок на кожну головну категорію: зображення (якщо є) і підкатегорії з галочками.
+ */
 export function MaintenanceCard({ m }: { m: Maintenance }) {
   const [open, setOpen] = useState(false);
   const [viewer, setViewer] = useState<{ images: { url: string }[]; index: number } | null>(null);
-  const works = m.works.filter((w) => w.categories.length || w.description.trim() || w.images.length);
+  const groups = visitGroups(m);
+  const Chevron = open ? ChevronUp : ChevronDown;
+
+  // Примітки, матеріали й фото з описів робіт — під блоками категорій.
+  const extras = m.works
+    .map((w) => {
+      const parts = lines(w.description).filter(isPartLine);
+      const inter = w.categories.length ? lines(w.description).filter((l) => !isPartLine(l)) : interventionLines(w.description);
+      return { id: w.id, parts, inter, images: w.images.map((url) => ({ url })) };
+    })
+    .filter((e) => e.parts.length || e.inter.length || e.images.length);
+
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, open && styles.cardOpen]}>
       <Pressable onPress={() => setOpen((v) => !v)} style={{ gap: 8 }} accessibilityRole="button" accessibilityState={{ expanded: open }}>
         <View style={styles.headRow}>
           <View style={styles.headItem}>
-            <CalendarDays size={20} color={RED} />
+            <CalendarDays size={22} color={RED} />
             <Text style={styles.headText}>{fmtDate(m.performedAt)}</Text>
           </View>
-          <View style={styles.headItem}>
-            <Gauge size={20} color={RED} />
-            <Text style={styles.headText}>{fmtKm(m.mileage)}</Text>
-            {open ? <ChevronUp size={20} color={RED} /> : <ChevronDown size={20} color={RED} />}
+          <View style={styles.headDivider} />
+          <View style={[styles.headItem, { flex: 1 }]}>
+            <Gauge size={22} color={RED} />
+            <Text style={styles.headText} numberOfLines={1}>{fmtKm(m.mileage)}</Text>
           </View>
+          <Chevron size={22} color={RED} strokeWidth={2.4} />
         </View>
-        <View style={styles.headRow}>
-          <Text style={styles.company} numberOfLines={1}>{GARAGE_NAME}</Text>
-          <View style={styles.headItem}>
-            <CircleCheck size={16} color={colors.green700} />
-            <Text style={styles.status}>Entretien terminé</Text>
+        {!open && groups.length ? (
+          <View style={{ gap: 2 }}>
+            {groups.map((g) => <Text key={g.parent.id} style={styles.summary}>{g.parent.name}</Text>)}
           </View>
-        </View>
+        ) : null}
       </Pressable>
 
-      {open
-        ? works.map((w) => {
-            const groups: WorkGroup[] = groupCats(w.categories);
-            const parts = lines(w.description).filter(isPartLine);
-            const inter = w.categories.length ? lines(w.description).filter((l) => !isPartLine(l)) : interventionLines(w.description);
-            const images = w.images.map((url) => ({ url }));
-            const extras = (
-              <>
-                {inter.map((l, i) => (
-                  <Text key={`i${i}`} style={styles.note}>{l}</Text>
-                ))}
-                {parts.length || images.length ? (
-                  <View style={styles.materials}>
-                    <Text style={styles.label}>Matériaux utilisés</Text>
-                    {parts.map((l, i) => <Text key={i} style={styles.material}>{l}</Text>)}
-                    {images.length ? (
-                      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-                        {images.map((img, i) => (
-                          <Pressable key={i} onPress={() => setViewer({ images, index: i })}>
-                            <Image source={imageSource(img.url, 72)} style={styles.photo} contentFit="cover" accessibilityLabel="Photo du matériel" />
-                          </Pressable>
-                        ))}
-                      </ScrollView>
-                    ) : null}
-                  </View>
-                ) : null}
-              </>
-            );
-            if (!groups.length) return <View key={w.id} style={styles.section}><View style={styles.block}>{extras}</View></View>;
-            return groups.map((g, gi) => (
-              <View key={`${w.id}-${g.parent.id}`} style={styles.section}>
-                <View style={styles.catHead}>
-                  <View style={styles.catImgBox}>
-                    {g.parent.imageUrl ? <Image source={imageSource(g.parent.imageUrl, 52)} style={styles.catImg} contentFit="contain" /> : null}
-                  </View>
-                  <Text style={styles.catName}>{g.parent.name}</Text>
+      {open ? (
+        <View style={{ gap: 12, marginTop: 14 }}>
+          {groups.map((g) => {
+            const items = g.children.length ? g.children : [g.parent];
+            return (
+              <View key={g.parent.id} style={styles.group}>
+                <View style={styles.groupHead}>
+                  <Text style={styles.groupName}>{g.parent.name}</Text>
+                  <CheckDot size={24} />
                 </View>
-                <View style={styles.block}>
-                  <Text style={styles.label}>Travaux effectués :</Text>
-                  {(g.children.length ? g.children : [g.parent]).map((c) => (
-                    <View key={c.id} style={styles.item}>
-                      <View style={styles.itemImgBox}>
-                        {c.imageUrl ? <Image source={imageSource(c.imageUrl, 44)} style={styles.itemImg} contentFit="contain" /> : null}
-                      </View>
-                      <Text style={styles.itemName}>{c.name}</Text>
-                      <View style={styles.check}><Check size={13} color={colors.white} strokeWidth={3.5} /></View>
+                <View style={styles.groupBody}>
+                  {g.parent.imageUrl ? (
+                    <View style={styles.groupImgBox}>
+                      <Image source={imageSource(g.parent.imageUrl, 160)} style={StyleSheet.absoluteFill} contentFit="contain" accessibilityLabel={g.parent.name} />
                     </View>
-                  ))}
-                  {gi === groups.length - 1 ? extras : null}
+                  ) : null}
+                  <View style={{ flex: 1, gap: 10, justifyContent: 'center' }}>
+                    {items.map((c) => (
+                      <View key={c.id} style={styles.item}>
+                        <CheckDot size={20} />
+                        <Text style={styles.itemName}>{c.name}</Text>
+                      </View>
+                    ))}
+                  </View>
                 </View>
               </View>
-            ));
-          })
-        : null}
+            );
+          })}
+
+          {extras.map((e) => (
+            <View key={e.id} style={{ gap: 8 }}>
+              {e.inter.map((l, i) => <Text key={`i${i}`} style={styles.note}>{l}</Text>)}
+              {e.parts.length || e.images.length ? (
+                <View style={styles.materials}>
+                  <Text style={styles.label}>Matériaux utilisés</Text>
+                  {e.parts.map((l, i) => <Text key={i} style={styles.material}>{l}</Text>)}
+                  {e.images.length ? (
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+                      {e.images.map((img, i) => (
+                        <Pressable key={i} onPress={() => setViewer({ images: e.images, index: i })}>
+                          <Image source={imageSource(img.url, 72)} style={styles.photo} contentFit="cover" accessibilityLabel="Photo du matériel" />
+                        </Pressable>
+                      ))}
+                    </ScrollView>
+                  ) : null}
+                </View>
+              ) : null}
+            </View>
+          ))}
+        </View>
+      ) : null}
       <ImageViewer images={viewer?.images ?? []} index={viewer?.index ?? null} onClose={() => setViewer(null)} />
+    </View>
+  );
+}
+
+/** Зелене коло з білою галочкою. */
+function CheckDot({ size }: { size: number }) {
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: GREEN, alignItems: 'center', justifyContent: 'center' }}>
+      <Check size={size * 0.62} color={colors.white} strokeWidth={3.5} />
     </View>
   );
 }
@@ -172,24 +200,21 @@ const GREEN = '#22a447';
 const styles = StyleSheet.create({
   logoBox: { width: 64, height: 64, marginLeft: 8, borderRadius: 32, backgroundColor: colors.gray50, alignItems: 'center', justifyContent: 'center' },
   logo: { width: 44, height: 44 },
-  card: { backgroundColor: colors.white, borderRadius: radius['2xl'], borderWidth: 1, borderColor: colors.gray200, padding: 16, ...shadow.card },
-  headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  headItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  headText: { fontSize: 18, fontWeight: '800', color: colors.gray900 },
-  company: { flex: 1, fontSize: 13, fontWeight: '500', color: colors.gray600, letterSpacing: 0.3 },
-  status: { fontSize: 13, fontWeight: '600', color: colors.green700 },
-  section: { borderTopWidth: 1, borderTopColor: colors.gray200, marginTop: 14, paddingTop: 14, gap: 12 },
-  catHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  catImgBox: { width: 52, height: 52, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.gray200, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  catImg: { width: 44, height: 44 },
-  catName: { flex: 1, fontSize: 17, fontWeight: '800', color: colors.gray900 },
-  block: { marginLeft: 20, paddingLeft: 10, borderLeftWidth: 2, borderLeftColor: colors.gray200, gap: 10 },
+  card: { backgroundColor: colors.white, borderRadius: radius['2xl'], borderWidth: 1.5, borderColor: 'transparent', padding: 16, ...shadow.card },
+  cardOpen: { borderColor: RED },
+  headRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  headItem: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  headDivider: { width: 1.5, height: 24, backgroundColor: colors.gray300 },
+  headText: { fontSize: 19, fontWeight: '800', color: colors.gray900 },
+  summary: { fontSize: 15, lineHeight: 21, fontWeight: '600', color: colors.gray900 },
+  group: { borderRadius: radius.xl, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.gray100, overflow: 'hidden' },
+  groupHead: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.gray100, paddingHorizontal: 12, paddingVertical: 10 },
+  groupName: { flex: 1, fontSize: 17, fontWeight: '800', color: colors.gray900 },
+  groupBody: { flexDirection: 'row', gap: 12, padding: 12 },
+  groupImgBox: { width: '42%', aspectRatio: 4 / 3, borderRadius: radius.lg, backgroundColor: colors.white, overflow: 'hidden' },
   label: { fontSize: 13, fontWeight: '500', color: colors.gray500 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  itemImgBox: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: colors.gray200, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  itemImg: { width: 32, height: 32 },
-  itemName: { flex: 1, fontSize: 15, color: colors.gray900 },
-  check: { width: 20, height: 20, borderRadius: 10, backgroundColor: GREEN, alignItems: 'center', justifyContent: 'center' },
+  itemName: { flex: 1, fontSize: 14, lineHeight: 19, color: colors.gray900 },
   note: { fontSize: 14, color: colors.gray700 },
   materials: { backgroundColor: colors.gray100, borderRadius: radius.lg, padding: 12, gap: 6 },
   material: { fontSize: 16, fontWeight: '800', color: colors.gray900 },
