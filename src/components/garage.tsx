@@ -158,13 +158,13 @@ export function MaintenanceCard({ m }: { m: Maintenance }) {
       <Pressable onPress={() => setOpen((v) => !v)} style={{ gap: 8 }} accessibilityRole="button" accessibilityState={{ expanded: open }}>
         <View style={styles.headRow}>
           <View style={styles.headItem}>
-            <CalendarDays size={22} color={RED} />
+            <CalendarDays size={18} color={RED} />
             <Text style={styles.headText}>{fmtDate(m.performedAt)}</Text>
           </View>
           <View style={styles.headDivider} />
           <View style={[styles.headItem, { flex: 1 }]}>
-            <Gauge size={22} color={RED} />
-            <Text style={styles.headText} numberOfLines={1}>{fmtKm(m.mileage)}</Text>
+            <Gauge size={18} color={RED} />
+            <Text style={[styles.headText, { flexShrink: 1 }]} numberOfLines={1}>{fmtKm(m.mileage)}</Text>
           </View>
           <Chevron size={22} color={RED} strokeWidth={2.4} />
         </View>
@@ -229,10 +229,10 @@ const styles = StyleSheet.create({
   carPhoto: { width: 112, height: 64, marginLeft: 4, borderRadius: radius.md },
   card: { backgroundColor: colors.white, borderRadius: radius['2xl'], borderWidth: 1.5, borderColor: 'transparent', padding: 16, ...shadow.card },
   cardOpen: { borderColor: RED },
-  headRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  headItem: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  headRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  headItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   headDivider: { width: 1.5, height: 24, backgroundColor: colors.gray300 },
-  headText: { fontSize: 19, fontWeight: '800', color: colors.gray900 },
+  headText: { fontSize: 16, fontWeight: '800', color: colors.gray900 },
   summary: { fontSize: 15, lineHeight: 21, fontWeight: '600', color: colors.gray900 },
   group: { borderRadius: radius.xl, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.gray100, overflow: 'hidden' },
   groupHead: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.gray100, paddingHorizontal: 12, paddingVertical: 10 },
