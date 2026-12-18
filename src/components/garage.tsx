@@ -82,7 +82,7 @@ type WorkGroup = { parent: CatNode; children: CatNode[] };
 
 /** Картка візиту: шапка з датою та пробігом і перелік робіт за категоріями (згортається). */
 export function MaintenanceCard({ m }: { m: Maintenance }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const [viewer, setViewer] = useState<{ images: { url: string }[]; index: number } | null>(null);
   const works = m.works.filter((w) => w.categories.length || w.description.trim() || w.images.length);
   return (
