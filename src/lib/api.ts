@@ -1,7 +1,7 @@
 import { API_URL } from './config';
 import { useAuth } from '@/store/auth';
 import { getDeviceId } from '@/store/device';
-import { translate } from '@/i18n';
+import { translate, useLang } from '@/i18n';
 import { commonMessages } from '@/i18n/messages/common';
 
 export class ApiError extends Error {
@@ -33,9 +33,13 @@ function buildQuery(query: Options['query']) {
   return params.length ? `?${params.join('&')}` : '';
 }
 
-/** Запит до мобільного API сервера (/api/m/...). Помилки — ApiError з повідомленням сервера. */
+/**
+ * Запит до мобільного API сервера (/api/m/...). Помилки — ApiError з повідомленням сервера.
+ * Accept-Language — мова додатку: сервер віддає перекладені з адмінки назви (категорії, послуги,
+ * категорії обслуговування), а де перекладу немає — французькі.
+ */
 export async function api<T = any>(path: string, options: Options = {}): Promise<T> {
-  const headers: Record<string, string> = { Accept: 'application/json' };
+  const headers: Record<string, string> = { Accept: 'application/json', 'Accept-Language': useLang.getState().lang };
   const token = useAuth.getState().token;
   if (token && options.auth !== false) headers.Authorization = `Bearer ${token}`;
   headers['X-Device-Id'] = await getDeviceId();

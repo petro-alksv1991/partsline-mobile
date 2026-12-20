@@ -2,7 +2,10 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { persistStorage } from '@/store/storage';
 
-/** Мови інтерфейсу. Дані з API (назви товарів, категорій, тексти сторінок) не перекладаються. */
+/**
+ * Мови інтерфейсу. Мова йде в API (Accept-Language): назви категорій, послуг і категорій
+ * обслуговування сервер перекладає з адмінки, без перекладу — французькі. Товари не перекладаються.
+ */
 export type Lang = 'fr' | 'uk' | 'pl' | 'ro';
 
 export const DEFAULT_LANG: Lang = 'fr';

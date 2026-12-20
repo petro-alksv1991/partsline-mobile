@@ -6,6 +6,7 @@ import { queryClient } from './query';
 import { useAuth } from '@/store/auth';
 import { useCart } from '@/store/cart';
 import { useVehicle } from '@/store/vehicle';
+import { useLang } from '@/i18n';
 
 // Якщо мережа повільна або недоступна, не тримаємо людину на екрані завантаження довше за це:
 // головний екран сам покаже помилку або докачає дані.
@@ -42,8 +43,9 @@ export function useStartup() {
         whenHydrated(useVehicle).then(step),
       ];
 
-      const home = queryClient
-        .fetchQuery(homeQuery)
+      // Головну вантажимо вже збереженою мовою, щоб не тягнути її двічі.
+      const home = whenHydrated(useLang)
+        .then(() => queryClient.fetchQuery(homeQuery))
         .then((data) => {
           const sources = data.categories
             .map((c) => imageSource(c.image, HOME_CATEGORY_IMAGE_WIDTH))
