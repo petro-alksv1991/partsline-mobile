@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,6 +14,8 @@ import {
   MapPin,
   ShieldCheck,
   ShoppingCart,
+  Trash2,
+  FileLock2,
   Truck,
   User as UserIcon,
   UserPlus,
@@ -21,6 +23,7 @@ import {
 } from 'lucide-react-native';
 import type { ComponentType, ReactNode } from 'react';
 import { api } from '@/lib/api';
+import { API_URL } from '@/lib/config';
 import { unregisterPush } from '@/lib/push';
 import { colors, radius } from '@/lib/theme';
 import { useAuth } from '@/store/auth';
@@ -42,6 +45,7 @@ const ABOUT: { icon: Icon; label: Key; href: Href }[] = [
   { icon: ShieldCheck, label: 'returns', href: '/info/retours' },
   { icon: Mail, label: 'contact', href: '/contact' },
   { icon: Briefcase, label: 'careers', href: '/info/careers' },
+  { icon: FileLock2, label: 'privacy', href: `${API_URL}/confidentialite` as Href },
 ];
 
 export default function Account() {
@@ -124,7 +128,8 @@ export default function Account() {
           <Item icon={UserIcon} label={t('myInfo')} href="/account/profile" />
           <Item icon={MapPin} label={t('addressTitle')} href="/account/address" />
           <Item icon={KeyRound} label={t('passwordTitle')} href="/account/password" />
-          <Item icon={ShoppingCart} label={t('cart')} href="/cart" last />
+          <Item icon={ShoppingCart} label={t('cart')} href="/cart" />
+          <Item icon={Trash2} label={t('deleteAccount')} href="/account/delete" last />
         </Section>
 
         <Section icon={Info} title={t('sectionAbout')}>
@@ -155,8 +160,10 @@ function Section({ icon: I, title, children }: { icon: Icon; title: string; chil
 }
 
 function Item({ icon: I, label, href, last }: { icon: Icon; label: string; href: Href; last?: boolean }) {
+  // Зовнішні сторінки сайту (політика конфіденційності) відкриваємо в браузері.
+  const open = () => (typeof href === 'string' && href.startsWith('http') ? Linking.openURL(href) : router.push(href));
   return (
-    <Pressable onPress={() => router.push(href)} style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
+    <Pressable onPress={open} style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
       <View style={styles.itemIcon}>
         <I size={24} color={colors.brandRed} strokeWidth={1.8} />
       </View>
