@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "816660330689",
+    "project_id": "partsline",
+    "storage_bucket": "partsline.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:816660330689:android:5bac7c88d3dd38bf3dbc40",
+        "android_client_info": {
+          "package_name": "net.partsline.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAyKv_jgbkX1hf0wlbUkoZylRB6FfLjamc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

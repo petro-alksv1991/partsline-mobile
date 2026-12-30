@@ -1,0 +1,32 @@
+<fr-FR>
+Première version de l'application PARTSLINE :
+• Recherche de pièces par immatriculation, VIN ou véhicule
+• Commande et paiement par carte
+• Prise de rendez-vous au garage
+• Historique d'entretien de vos véhicules
+• Disponible en français, ukrainien, polonais et roumain
+</fr-FR>
+<uk>
+Перша версія застосунку PARTSLINE:
+• Пошук запчастин за держномером, VIN або авто
+• Замовлення та оплата карткою
+• Запис на сервіс
+• Історія обслуговування ваших авто
+• Доступно французькою, українською, польською та румунською
+</uk>
+<pl-PL>
+Pierwsza wersja aplikacji PARTSLINE:
+• Wyszukiwanie części po numerze rejestracyjnym, VIN lub pojeździe
+• Zamówienia i płatność kartą
+• Rezerwacja wizyty w warsztacie
+• Historia serwisowa Twoich pojazdów
+• Dostępna po francusku, ukraińsku, polsku i rumuńsku
+</pl-PL>
+<ro>
+Prima versiune a aplicației PARTSLINE:
+• Căutarea pieselor după număr de înmatriculare, VIN sau vehicul
+• Comenzi și plata cu cardul
+• Programare la service
+• Istoricul întreținerii vehiculelor dvs.
+• Disponibilă în franceză, ucraineană, poloneză și română
+</ro>
